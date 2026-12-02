@@ -179,6 +179,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
 
       <div class="pane" id="pDone" hidden>
         <h2>できあがりました</h2>
+        <p class="hint" id="sizeNote"></p>
         <button class="btn primary big" id="btnSave" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>
           保存・プリントする
@@ -186,11 +187,13 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
         <ol class="howto">
           <li>出てきたメニューで<b>「"ファイル"に保存」</b>を押す</li>
           <li><b>PCの名前</b> → <b>フォルダ</b>をえらんで「保存」</li>
+          <li>PCでそのPDFを開いて<b>印刷</b>（用紙はA4）</li>
         </ol>
         <p class="hint">プリンターに直接送れるときは、メニューの「プリント」でも大丈夫です。</p>
         <p class="hint" id="longpress" hidden>メニューが出ないときは、カードの画像を長押しして保存してください。</p>
         <button class="btn sub big" id="btnNext" type="button">つぎの人のカードをつくる</button>
         <button class="btn ghost" id="btnBack" type="button">もどって、なおす</button>
+        <button class="btn ghost" id="btnSaveImg" type="button">印刷用ではなく、画像（写真）として保存する</button>
       </div>
 
       <p class="hint" id="noFrames" hidden>フレームがありません。右上の「フレームの管理」から追加してください。</p>
@@ -226,7 +229,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
             <li>左の「フレームを追加する」→ PDFをえらぶ → 使うページをえらぶ</li>
             <li>写真を入れる場所に「まる」や「しかく」のわくを合わせて保存</li>
           </ol>
-          <p>スライドの大きさを色紙と同じ（幅24.2cm × 高さ27.2cm）にしておくと、そのまま色紙の大きさで仕上がります。</p>
+          <p>スライドの大きさを色紙と同じ形（幅24.2cm × 高さ27.2cm）にしておくと、色紙の形で仕上がります。A4の紙には、横20cm × 縦22.5cmくらいで印刷されます。</p>
         </details>
         <details>
           <summary>PCとつなぐ（さいしょに1回だけ）</summary>
@@ -244,6 +247,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
             <li>「登録ユーザ」をえらび、PCにログインするときの名前とパスワードを入れる（PINではなくパスワード）</li>
             <li>共有したフォルダが見えたら完了。左の一覧にPCの名前が残ります</li>
           </ol>
+          <p><b>印刷するとき</b>：共有フォルダに保存されたPDFをPCで開いて「印刷」。用紙はA4です。カードのまわりのうすい線にそって切ってください。</p>
           <p>PCの電源が入っていて、iPadと同じネットワークにつながっている必要があります。職場のPCは、共有の設定に管理者の許可がいることがあります。</p>
         </details>
         <details>
@@ -432,7 +436,7 @@ function setMode(m){st.mode=m;const none=!st.frames.length;
   for(const li of document.querySelectorAll('#steps li')){if(li.dataset.m===m)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');}
   const done=m==='done';view.hidden=done;$('#resultImg').hidden=!done;view.style.cursor=m==='edit'?'grab':'default';
   if(m!=='done')$('#longpress').hidden=true;$('#panel').scrollTop=0;layoutCard();}
-function clearPhoto(){drop(st.photo);st.photo=null;st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;$('#resultImg').removeAttribute('src');}
+function clearPhoto(){drop(st.photo);st.photo=null;st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;st.pdf=null;$('#resultImg').removeAttribute('src');}
 async function onPhoto(file){if(!file)return;if(!st.cur){toast('先にフレームを追加してください');return;}busy('写真を読みこんでいます');await nextPaint();
   try{const img=await fileImg(file);clearPhoto();st.photo=img;st.pprev=scaled(img,1800);fit();setMode('edit');}
   catch(e){console.error(e);toast('写真を読みこめませんでした。もう一度ためしてください');}finally{busy(false);}}
@@ -443,12 +447,31 @@ async function makeCard(){const f=st.cur;if(!f||!st.photo)return;busy('カード
   try{const full=await fileImg(f.png);let up=Math.max(1,3000/Math.max(f.w,f.h));if(f.w*f.h*up*up>MAXPX)up=Math.max(1,Math.sqrt(MAXPX/(f.w*f.h)));
     const c=cv(f.w*up,f.h*up),x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(c.width/f.w,0,0,c.height/f.h,0,0);
     const {w:pw,h:ph}=dims(st.photo),t=st.t;x.drawImage(st.photo,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);x.drawImage(full,0,0,f.w,f.h);drop(full);
-    const b=await toBlob(c,'image/jpeg',0.95);c.width=c.height=1;
+    const b=await toBlob(c,'image/jpeg',0.95),iw=c.width,ih=c.height;c.width=c.height=1;
+    const ps=printSize(f);st.pdf=await makePdf(b,iw,ih,ps);
+    $('#sizeNote').textContent=`A4の紙に、横${(ps.cw/10).toFixed(1)}cm × 縦${(ps.ch/10).toFixed(1)}cmで印刷されます。うすい線にそって切って、色紙に貼ってください。`;
     if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=b;st.resultURL=await blobSrc(b);$('#resultImg').src=st.resultURL;st.saved=false;setMode('done');}
   catch(e){console.error(e);toast('うまくつくれませんでした。もう一度「できあがり」を押してください');}finally{busy(false);}}
 $('#btnMake').onclick=makeCard;
-$('#btnSave').onclick=()=>{if(!st.result)return;const file=new File([st.result],`誕生日カード_${stamp()}.jpg`,{type:'image/jpeg'});
-  shareFile(file,how=>{st.saved=true;if(how==='shared')toast('できました。おつかれさまでした');else $('#longpress').hidden=false;});};
+
+/* ---------- print-ready PDF: A4, card as large as fits, thin cut line ---------- */
+const A4={w:210,h:297},MARGIN=5,PT=72/25.4;
+function printSize(f){const land=f.w>f.h,pw=land?A4.h:A4.w,ph=land?A4.w:A4.h;const k=Math.min((pw-2*MARGIN)/f.w,(ph-2*MARGIN)/f.h);return{pw,ph,cw:f.w*k,ch:f.h*k};}
+async function makePdf(jpeg,iw,ih,s){const enc=new TextEncoder(),n=v=>v.toFixed(2),jpg=new Uint8Array(await jpeg.arrayBuffer());
+  const W=s.pw*PT,H=s.ph*PT,cw=s.cw*PT,ch=s.ch*PT,cx=(W-cw)/2,cy=(H-ch)/2;
+  const draw=enc.encode(`q ${n(cw)} 0 0 ${n(ch)} ${n(cx)} ${n(cy)} cm /Im0 Do Q\nq 0.7 G 0.5 w ${n(cx)} ${n(cy)} ${n(cw)} ${n(ch)} re S Q\n`);
+  const parts=[],off=[];let len=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;};
+  put('%PDF-1.4\n%âã\n');
+  off[1]=len;put('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  off[2]=len;put('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  off[3]=len;put(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(W)} ${n(H)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+  off[4]=len;put(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);put(jpg);put('\nendstream\nendobj\n');
+  off[5]=len;put(`5 0 obj\n<< /Length ${draw.length} >>\nstream\n`);put(draw);put('\nendstream\nendobj\n');
+  const xref=len;let t='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  put(t);put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);return new Blob(parts,{type:'application/pdf'});}
+const savedCb=how=>{st.saved=true;if(how==='shared')toast('できました。おつかれさまでした');else $('#longpress').hidden=false;};
+$('#btnSave').onclick=()=>{if(!st.pdf)return;shareFile(new File([st.pdf],`誕生日カード_${stamp()}.pdf`,{type:'application/pdf'}),savedCb);};
+$('#btnSaveImg').onclick=()=>{if(!st.result)return;shareFile(new File([st.result],`誕生日カード_${stamp()}.jpg`,{type:'image/jpeg'}),savedCb);};
 $('#btnNext').onclick=async()=>{if(!st.saved&&!(await ask('まだ保存していないようです。このカードを消して、つぎの人のカードをつくりますか？','消して、つぎへ')))return;clearPhoto();setMode('start');};
 $('#btnBack').onclick=()=>setMode('edit');
 

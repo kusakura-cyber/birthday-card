@@ -279,7 +279,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-p="a3">A3</button>
         </div>
         <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
-        <p class="hint" id="appVer">アプリの版：12月3日 その12</p>
+        <p class="hint" id="appVer">アプリの版：12月3日 その13</p>
       </section>
       <section>
         <details open>
@@ -429,6 +429,7 @@ async function blobSrc(b){try{const u=URL.createObjectURL(b);await loadImg(u);re
 async function fileImg(b){let u=null;try{u=URL.createObjectURL(b);const i=await loadImg(u);i._u=u;return i;}catch(e){if(u)URL.revokeObjectURL(u);return loadImg(await blobToDataURL(b));}}
 function drop(img){if(img&&img._u){URL.revokeObjectURL(img._u);img._u=null;}}
 function scaled(src,maxSide){const {w,h}=dims(src);const k=Math.min(1,maxSide/Math.max(w,h));const c=cv(w*k,h*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);return c;}
+const free=c=>{if(c&&c.getContext){c.width=0;c.height=0;}};  /* iPad Safari counts a canvas's memory until it is collected and refuses new canvases past its limit, so give it back at once */
 function cloneCv(src){const {w,h}=dims(src);const c=cv(w,h);c.getContext('2d').drawImage(src,0,0);return c;}
 function toBlob(c,type,q){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),type,q));}
 function rr(x,X,Y,w,h,r){r=Math.min(r,w/2,h/2);x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
@@ -464,7 +465,7 @@ const plain=f=>({id:f.id,name:f.name,w:f.w,h:f.h,win:f.win,trim:f.trim?1:0,tx:tx
 
 /* ---------- frames ---------- */
 function placeholder(x,W){x.fillStyle='#ece3dd';x.fillRect(W.x,W.y,W.w,W.h);const cx=W.x+W.w/2,m=Math.min(W.w,W.h);x.fillStyle='#d8ccc4';x.beginPath();x.arc(cx,W.y+W.h*0.42,m*0.2,0,Math.PI*2);x.fill();x.beginPath();x.ellipse(cx,W.y+W.h*1.0,m*0.4,m*0.32,0,Math.PI,0);x.fill();}
-async function makeThumb(src,win){const tw=280,k=tw/src.width;const c=cv(tw,src.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,0,0);placeholder(x,win);x.drawImage(scaled(src,tw*2),0,0,src.width,src.height);return toBlob(c,'image/jpeg',0.85);}
+async function makeThumb(src,win){const tw=280,k=tw/src.width;const c=cv(tw,src.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,0,0);placeholder(x,win);const sc=scaled(src,tw*2);x.drawImage(sc,0,0,src.width,src.height);free(sc);try{return await toBlob(c,'image/jpeg',0.85);}finally{free(c);}}
 /* White paper round the design (a PowerPoint slide's margin) would print as a white border inside the cut line,
    so the card would not fill the 色紙. Find the design's edges: rows and columns of opaque near-pure white are margin.
    Only trimmed when the corners are white, so a design that runs to the edge is left alone. */
@@ -483,7 +484,7 @@ async function trimFrame(f){const img=await fileImg(f.png);const c=cv(f.w,f.h);c
   if(b){const o=cv(b.w,b.h);o.getContext('2d').drawImage(c,b.x,b.y,b.w,b.h,0,0,b.w,b.h);const W0=f.win,oh=f.h;
     const x0=Math.max(0,W0.x-b.x),y0=Math.max(0,W0.y-b.y);f.win={x:x0,y:y0,w:Math.max(1,Math.min(b.w,W0.x-b.x+W0.w)-x0),h:Math.max(1,Math.min(b.h,W0.y-b.y+W0.h)-y0)};
     for(const k of KEYS){const it=f.tx[k];if(it.x!=null){it.x-=b.x;it.y-=b.y;}it.sz=Math.min(3,Math.max(0.4,it.sz*oh/b.h));}
-    f.w=b.w;f.h=b.h;f.png=await toBlob(o,'image/png');f.thumb=await makeThumb(o,f.win);f.thumbSrc=await blobSrc(f.thumb);f.prev=null;f._ac=null;o.width=o.height=1;}
+    f.w=b.w;f.h=b.h;f.png=await toBlob(o,'image/png');f.thumb=await makeThumb(o,f.win);f.thumbSrc=await blobSrc(f.thumb);free(f.prev);f.prev=null;f._ac=null;free(o);}
   c.width=c.height=1;f.trim=1;await store.put(plain(f));return!!b;}
 async function trimAll(){const todo=st.frames.filter(f=>!f.trim&&!f.sample);let n=0;if(!todo.length)return 0;busy('フレームのまわりの白い余白を切っています');await nextPaint();
   for(const f of todo){try{if(await trimFrame(f))n++;}catch(e){console.warn(e);}}return n;}
@@ -507,7 +508,7 @@ function whiteSpot(c){const r=regions(c,300,(d,k)=>d[k+3]>200&&d[k]>=236&&d[k+1]
   if(!r)return null;const kind=r.fill>0.9?'rect':Math.abs(r.bw/r.bh-1)<0.12?'circle':'ellipse';
   if(kind==='circle'){const m=Math.max(r.w,r.h);return{kind,x:r.x+r.w/2-m/2,y:r.y+r.h/2-m/2,w:m,h:m};}return{kind,x:r.x,y:r.y,w:r.w,h:r.h};}
 
-async function selectFrame(f){if(st.cur&&st.cur!==f)st.cur.prev=null;st.cur=f;if((st.mode==='done'||st.mode==='text')&&st.photo)setMode('edit');
+async function selectFrame(f){if(st.cur&&st.cur!==f){free(st.cur.prev);st.cur.prev=null;}st.cur=f;if((st.mode==='done'||st.mode==='text')&&st.photo)setMode('edit');
   if(f&&!f.prev){try{const img=await fileImg(f.png);f.prev=scaled(img,1500);drop(img);}catch(e){toast('フレームを読みこめませんでした');}}
   try{if(f)localStorage.setItem('bd.cur',f.id);}catch(e){}
   if(st.photo)fit();renderFrames();layoutCard();}
@@ -633,20 +634,26 @@ function setMode(m){st.mode=m;resetTextGesture();const none=!st.frames.length;
   for(const li of document.querySelectorAll('#steps li')){if(li.dataset.m===m)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');}
   const done=m==='done';view.hidden=done;$('#resultImg').hidden=!done;view.style.cursor=m==='edit'?'grab':m==='text'?'move':'default';
   if(m!=='done')$('#longpress').hidden=true;$('#btnResume').hidden=!(m==='start'&&st.photo);$('#panel').scrollTop=0;layoutCard();}
-function clearPhoto(){drop(st.photo);st.photo=null;st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;st.pdf=null;$('#resultImg').removeAttribute('src');}
+function clearPhoto(){drop(st.photo);st.photo=null;free(st.pprev);st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;st.pdf=null;$('#resultImg').removeAttribute('src');}
 async function onPhoto(file){if(!file)return;if(!st.cur){toast('先にフレームを追加してください');return;}busy('写真を読みこんでいます');await nextPaint();
   try{const img=await fileImg(file);clearPhoto();st.photo=img;st.pprev=scaled(img,1800);fit();setMode('edit');}
   catch(e){console.error(e);toast('写真を読みこめませんでした。もう一度ためしてください');}finally{busy(false);}}
 for(const id of ['camIn','libIn'])$('#'+id).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';onPhoto(f);});
 $('#zIn').onclick=()=>zoomBy(1.15);$('#zOut').onclick=()=>zoomBy(1/1.15);$('#zReset').onclick=()=>{fit();req();};
 
+async function renderCard(f,target){const full=await fileImg(f.png);let c=null;
+  try{let up=target/Math.max(f.w,f.h);if(f.w*f.h*up*up>MAXPX)up=Math.sqrt(MAXPX/(f.w*f.h));
+    c=cv(f.w*up,f.h*up);const x=c.getContext('2d');if(!x)throw new Error('no canvas');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(c.width/f.w,0,0,c.height/f.h,0,0);
+    const {w:pw,h:ph}=dims(st.photo),t=st.t;x.drawImage(st.photo,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);x.drawImage(full,0,0,f.w,f.h);drawText(x,f);
+    return{b:await toBlob(c,'image/jpeg',0.92),iw:c.width,ih:c.height};}
+  finally{drop(full);free(c);}}
+/* 2600px is about 300dpi on a 22cm card. When the iPad is short of memory, wait a moment and try again smaller instead of failing. */
 async function makeCard(){const f=st.cur;if(!f||!st.photo)return;busy('カードをつくっています');await nextPaint();
-  try{const full=await fileImg(f.png);let up=Math.max(1,3000/Math.max(f.w,f.h));if(f.w*f.h*up*up>MAXPX)up=Math.max(1,Math.sqrt(MAXPX/(f.w*f.h)));
-    const c=cv(f.w*up,f.h*up),x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(c.width/f.w,0,0,c.height/f.h,0,0);
-    const {w:pw,h:ph}=dims(st.photo),t=st.t;x.drawImage(st.photo,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);x.drawImage(full,0,0,f.w,f.h);drop(full);drawText(x,f);
-    const b=await toBlob(c,'image/jpeg',0.95);st.iw=c.width;st.ih=c.height;c.width=c.height=1;
-    if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=b;await buildPdf();st.resultURL=await blobSrc(b);$('#resultImg').src=st.resultURL;st.saved=false;setMode('done');}
-  catch(e){console.error(e);toast('うまくつくれませんでした。もう一度「できあがり」を押してください');}finally{busy(false);}}
+  try{let r=null,err=null;
+    for(const target of [2600,2000,1500]){try{r=await renderCard(f,target);break;}catch(e){err=e;console.warn('card',target,e);await new Promise(z=>setTimeout(z,300));}}
+    if(!r)throw err;st.iw=r.iw;st.ih=r.ih;
+    if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=r.b;await buildPdf();st.resultURL=await blobSrc(r.b);$('#resultImg').src=st.resultURL;st.saved=false;setMode('done');}
+  catch(e){console.error(e);toast('うまくつくれませんでした。少し待って、もう一度「できあがり」を押してください');}finally{busy(false);}}
 $('#btnMake').onclick=makeCard;
 
 /* ---------- print-ready PDF: the card at the 色紙's size, on a portrait page, thin cut line ---------- */
@@ -725,7 +732,7 @@ async function openPdf(file){busy('PDFを読みこんでいます');await nextPa
   const base=baseName(file.name);
   try{if(doc.numPages===1){const c=await renderPage(doc,1,3000);busy(false);startSetup(c,base);return;}
     const g=$('#pgrid');g.textContent='';
-    for(let n=1;n<=Math.min(doc.numPages,40);n++){const c=await renderPage(doc,n,420);const b=document.createElement('button');b.type='button';b.className='pg';const im=new Image();im.alt='';im.src=c.toDataURL('image/jpeg',0.82);const s=document.createElement('span');s.textContent=`${n}ページ`;b.append(im,s);
+    for(let n=1;n<=Math.min(doc.numPages,40);n++){const c=await renderPage(doc,n,420);const b=document.createElement('button');b.type='button';b.className='pg';const im=new Image();im.alt='';im.src=c.toDataURL('image/jpeg',0.82);free(c);const s=document.createElement('span');s.textContent=`${n}ページ`;b.append(im,s);
       b.onclick=async()=>{busy('ページを読みこんでいます');await nextPaint();try{const cc=await renderPage(doc,n,3000);$('#pages').hidden=true;startSetup(cc,`${base} ${n}`);}catch(e){console.error(e);toast('読みこめませんでした');}finally{busy(false);}};g.append(b);}
     $('#pages').hidden=false;}
   catch(e){console.error(e);toast('PDFを読みこめませんでした');}finally{busy(false);}}
@@ -751,9 +758,9 @@ function setTool(t){S.tool=t;if(t==='fill'){S.shape=null;}
   else if(t!=='ok'){if(!S.shape)S.shape=S.spot?Object.assign({...S.spot},{kind:t}):defShape(t);if(t==='circle'&&S.shape.w!==S.shape.h)S.shape.kind='x';if(S.shape.kind!==t){S.shape.kind=t;if(t==='circle'){const m=Math.min(S.shape.w,S.shape.h),cx=S.shape.x+S.shape.w/2,cy=S.shape.y+S.shape.h/2;Object.assign(S.shape,{w:m,h:m,x:cx-m/2,y:cy-m/2});}}clampShape();}
   for(const b of document.querySelectorAll('.tools button'))b.setAttribute('aria-pressed',String(b.dataset.tool===t));
   $('#setupMsg').textContent=(t!=='ok'&&t!=='fill'&&S.spot)?MSG.found:(MSG[t]||MSG.circle);sReq();}
-function refreshPrev(){S.prev=scaled(S.work,1500);sReq();}
+function refreshPrev(){free(S.prev);S.prev=scaled(S.work,1500);sReq();}
 function startSetup(src,name){const {w,h}=dims(src),k=Math.min(1,Math.sqrt(MAXPX/(w*h)));const c=cv(w*k,h*k);const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);
-  S.orig=c;S.work=cloneCv(c);S.shape=null;S.spot=null;$('#frameName').value=name||'新しいフレーム';$('#setup').hidden=false;
+  freeSetup();S.orig=c;S.work=cloneCv(c);if(src!==c&&src.getContext)free(src);S.shape=null;S.spot=null;$('#frameName').value=name||'新しいフレーム';$('#setup').hidden=false;
   if(largestHole(S.work))setTool('ok');else{S.spot=whiteSpot(S.work);setTool(S.spot?S.spot.kind:'circle');}refreshPrev();layoutSetup();}
 function layoutSetup(){const area=$('#setupArea');if(!S.work||$('#setup').hidden)return;const W=area.clientWidth-32,H=area.clientHeight-32;if(W<=0||H<=0)return;const ar=S.work.width/S.work.height;let w=W,h=w/ar;if(h>H){h=H;w=h*ar;}w=Math.floor(w);h=Math.floor(h);
   sv.style.width=w+'px';sv.style.height=h+'px';const dpr=Math.min(window.devicePixelRatio||1,2);sv.width=Math.round(w*dpr);sv.height=Math.round(h*dpr);sCss=w;checker=null;drawSetup();}
@@ -796,13 +803,14 @@ async function doFill(p){busy('透明にしています');await nextPaint();let 
   if(r>0.45)toast('まわりまで透明になったかもしれません。おかしいときは「はじめからやりなおす」→「まる」や「しかく」を使ってください');}
 for(const b of document.querySelectorAll('.tools button'))b.onclick=()=>setTool(b.dataset.tool);
 $('#setupReset').onclick=()=>{S.work=cloneCv(S.orig);S.shape=null;if(largestHole(S.work))setTool('ok');else setTool(S.spot?S.spot.kind:'circle');refreshPrev();};
-$('#setupCancel').onclick=()=>{$('#setup').hidden=true;S.orig=S.work=S.prev=null;};
+const freeSetup=()=>{free(S.orig);free(S.work);free(S.prev);S.orig=S.work=S.prev=null;};
+$('#setupCancel').onclick=()=>{$('#setup').hidden=true;freeSetup();};
 $('#setupSave').onclick=async()=>{busy('保存しています');await nextPaint();
   try{let out=cloneCv(S.work);if(S.shape){const x=out.getContext('2d');x.globalCompositeOperation='destination-out';pathShape(x,S.shape);x.fill();}
     const tb=contentBox(out);if(tb){const o=cv(tb.w,tb.h);o.getContext('2d').drawImage(out,tb.x,tb.y,tb.w,tb.h,0,0,tb.w,tb.h);out.width=out.height=1;out=o;}
-    const win=largestHole(out);if(!win){busy(false);toast('写真を入れる場所がまだありません。「まる」か「しかく」を置いてください');return;}
+    const win=largestHole(out);if(!win){free(out);busy(false);toast('写真を入れる場所がまだありません。「まる」か「しかく」を置いてください');return;}
     const rec={id:uid(),name:$('#frameName').value.trim()||'フレーム',w:out.width,h:out.height,win,trim:1,png:await toBlob(out,'image/png'),thumb:await makeThumb(out,win),created:Date.now()};
-    await store.put(rec);const f=await hydrate(rec);st.frames.push(f);$('#setup').hidden=true;S.orig=S.work=S.prev=null;
+    await store.put(rec);const f=await hydrate(rec);st.frames.push(f);$('#setup').hidden=true;free(out);freeSetup();
     await selectFrame(f);renderAdmin();if(st.mode!=='edit'&&st.mode!=='done')setMode('start');askPersist();toast('フレームを追加しました');}
   catch(e){console.error(e);toast('保存できませんでした');}finally{busy(false);}};
 
@@ -826,7 +834,7 @@ async function openTset(f){busy('ひらいています');await nextPaint();
   try{if(!f.prev){const img=await fileImg(f.png);f.prev=scaled(img,1500);drop(img);}}catch(e){busy(false);toast('フレームを読みこめませんでした');return;}
   Df=f;D={w:f.w,h:f.h,win:f.win,prev:f.prev,tx:txFrom(f),sel:'age',last:{}};tsFix();$('#tsetTitle').textContent=`文字の設定：${f.name}`;
   syncTs();busy(false);$('#tset').hidden=false;layoutTs();}
-function closeTset(){$('#tset').hidden=true;if(Df&&Df!==st.cur)Df.prev=null;D=Df=null;}
+function closeTset(){$('#tset').hidden=true;if(Df&&Df!==st.cur){free(Df.prev);Df.prev=null;}D=Df=null;}
 function layoutTs(){if(!D||$('#tset').hidden)return;const area=$('#tsArea'),W=area.clientWidth-32,H=area.clientHeight-32;if(W<=0||H<=0)return;const ar=D.w/D.h;let w=W,h=w/ar;if(h>H){h=H;w=h*ar;}w=Math.floor(w);h=Math.floor(h);
   tsv.style.width=w+'px';tsv.style.height=h+'px';const dpr=Math.min(window.devicePixelRatio||1,2);tsv.width=Math.round(w*dpr);tsv.height=Math.round(h*dpr);drawTs();}
 new ResizeObserver(layoutTs).observe($('#tsArea'));

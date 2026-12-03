@@ -279,7 +279,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-p="a3">A3</button>
         </div>
         <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
-        <p class="hint" id="appVer">アプリの版：12月3日 その10</p>
+        <p class="hint" id="appVer">アプリの版：12月3日 その11</p>
       </section>
       <section>
         <details open>
@@ -292,7 +292,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
             <li>写真を入れる場所に「まる」や「しかく」のわくを合わせて保存</li>
           </ol>
           <p>前に使った年齢や日付が入ったままのフレームは、そのまま追加して大丈夫です。「文字の設定」で<b>無地の板</b>をその文字の上に重ねると、隠して使えます。</p>
-          <p>スライドの大きさを、使っている色紙と同じ形（たとえば幅20.5cm × 高さ18cm）にしておくと、色紙にぴったりの形で仕上がります。印刷の大きさは、左の「色紙の大きさ」で決まります。</p>
+          <p>スライドの大きさを、使っている色紙と同じ形（たとえば幅22cm × 高さ19.5cm）にしておくと、色紙にぴったりの形で仕上がります。印刷の大きさは、左の「色紙の大きさ」で決まります。</p>
         </details>
         <details>
           <summary>PCとつなぐ（さいしょに1回だけ）</summary>
@@ -638,7 +638,7 @@ $('#btnMake').onclick=makeCard;
 /* ---------- print-ready PDF: the card at the 色紙's size, on a portrait page, thin cut line ---------- */
 /* The page is always portrait, the paper every printer starts with: a landscape card is laid on its side so it is never
    shrunk by a printer that does not turn the page. On paper too small for the 色紙 the card is as big as fits. */
-const PAPERS={a4:{w:210,h:297,n:'A4'},b4:{w:257,h:364,n:'B4'},a3:{w:297,h:420,n:'A3'}},MARGIN=5,PT=72/25.4;let paper='a4',shiki={w:205,h:180};
+const PAPERS={a4:{w:210,h:297,n:'A4'},b4:{w:257,h:364,n:'B4'},a3:{w:297,h:420,n:'A3'}},MARGIN=5,PT=72/25.4;let paper='a4',shiki={w:220,h:195};
 function printSize(f){const P=PAPERS[paper]||PAPERS.a4,land=f.w>f.h,big=Math.max(shiki.w,shiki.h),small=Math.min(shiki.w,shiki.h),sw=land?big:small,sh=land?small:big;
   const kS=Math.min(sw/f.w,sh/f.h);let cw0=f.w*kS,ch0=f.h*kS;if(sw/cw0<=1.05&&sh/ch0<=1.05){cw0=sw;ch0=sh;}/* a shape a few % off the 色紙's is stretched that little to fill it edge to edge */
   const rot=cw0>ch0,ow=rot?ch0:cw0,oh=rot?cw0:ch0;
@@ -648,7 +648,7 @@ function sizeNote(ps){const side=ps.rot?'紙の中では、カードを横に寝
   $('#sizeNote').textContent=ps.full?`${ps.paper}の紙に、色紙の大きさ（横${cm(ps.cw)}cm × 縦${cm(ps.ch)}cm）で印刷されます。${side}うすい線にそって切って、色紙に貼ってください。`
   :`${ps.paper}の紙に、横${cm(ps.cw)}cm × 縦${cm(ps.ch)}cmで印刷されます。色紙が${ps.paper}に入らないので少し小さくなります（「フレームの管理」で紙をB4かA3にすると、色紙の大きさになります）。${side}`;}
 const fmtCm=mm=>String(Math.round(mm)/10);
-function setShiki(v){const ok=x=>typeof x==='number'&&x>=50&&x<=420;shiki=v&&ok(v.w)&&ok(v.h)?{w:v.w,h:v.h}:{w:205,h:180};$('#shikiW').value=fmtCm(shiki.w);$('#shikiH').value=fmtCm(shiki.h);}
+function setShiki(v){const ok=x=>typeof x==='number'&&x>=50&&x<=420;shiki=v&&ok(v.w)&&ok(v.h)?{w:v.w,h:v.h}:{w:220,h:195};$('#shikiW').value=fmtCm(shiki.w);$('#shikiH').value=fmtCm(shiki.h);}
 for(const id of ['shikiW','shikiH']){const el=$('#'+id);
   el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur();}});
   el.addEventListener('change',async()=>{const v=parseFloat(String(el.value).replace(/[０-９．]/g,c=>c==='．'?'.':String.fromCharCode(c.charCodeAt(0)-0xFEE0)));
@@ -885,7 +885,7 @@ async function seed(){if(await store.meta('seeded'))return;let n=0;
   let trimmed=0;try{trimmed=await trimAll();}catch(e){console.warn(e);}
   let id=null;try{id=localStorage.getItem('bd.cur');}catch(e){}
   const f=st.frames.find(x=>x.id===id)||st.frames[0];if(f)await selectFrame(f);
-  try{setDateFmt(await store.meta('datefmt'));}catch(e){setDateFmt('ad');}try{setPaper(await store.meta('paper'));}catch(e){setPaper('a4');}try{setShiki(await store.meta('shiki'));}catch(e){setShiki(null);}resetText();
+  try{setDateFmt(await store.meta('datefmt'));}catch(e){setDateFmt('ad');}try{setPaper(await store.meta('paper'));}catch(e){setPaper('a4');}try{let sk=await store.meta('shiki');if(!(await store.meta('shiki2'))){if(sk&&sk.w===205&&sk.h===180)sk=null;store.setMeta('shiki2',1).catch(()=>{});}setShiki(sk);}catch(e){setShiki(null);}resetText();
   renderFrames();setMode('start');busy(false);if(trimmed)toast(`フレーム${trimmed}こを、まわりの白い余白を切って色紙いっぱいにしました`);})();
 }
 </script>

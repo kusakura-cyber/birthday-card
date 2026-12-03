@@ -39,9 +39,9 @@ input{-webkit-user-select:text;user-select:text}
 #resultImg{display:block;width:100%;height:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .stage-empty{margin:0;padding:24px;text-align:center;color:var(--ink2);font-size:19px}
 .panel{min-height:0;overflow:auto;background:var(--panel);border-radius:24px;padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.steps li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--soft);color:var(--ink2);font-size:15px;line-height:1.25}
-.steps b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--ink2);font-size:16px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.steps li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;border-radius:12px;background:var(--soft);color:var(--ink2);font-size:14px;line-height:1.2;text-align:center;white-space:nowrap}
+.steps b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--ink2);font-size:15px}
 .steps li[aria-current="step"]{background:var(--shu);color:#fff;font-weight:700}
 .steps li[aria-current="step"] b{color:var(--shu)}
 .pane{display:flex;flex-direction:column;gap:14px}
@@ -164,7 +164,8 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
       <ol class="steps" id="steps">
         <li data-m="start"><b>1</b>写真をとる</li>
         <li data-m="edit"><b>2</b>フレーム</li>
-        <li data-m="done"><b>3</b>保存する</li>
+        <li data-m="text"><b>3</b>年齢と日付</li>
+        <li data-m="done"><b>4</b>保存する</li>
       </ol>
 
       <div class="pane" id="pStart">
@@ -184,12 +185,6 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
       <div class="pane" id="pEdit" hidden>
         <h2>フレームをえらぶ</h2>
         <div class="frames" id="frames"></div>
-        <h2>年齢と日付</h2>
-        <div class="txtrow">
-          <label class="field">年齢<span class="agewrap"><input id="ageIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="例 90"><b>歳</b></span></label>
-          <label class="field">日付<input id="dateIn" type="date"></label>
-        </div>
-        <p class="hint">入れないとカードには出ません。カードの上の文字も、指で動かせます。</p>
         <h2>顔の位置をあわせる</h2>
         <p class="hint">写真は指で動かせます。2本の指で広げると大きくなります。</p>
         <div class="row3">
@@ -201,6 +196,21 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button class="btn sub" id="btnToStart" type="button">1にもどる</button>
           <label class="btn sub" for="camIn">写真をとりなおす</label>
         </div>
+        <div class="stick"><button class="btn primary big" id="btnToText" type="button" style="width:100%">
+          つぎへ（年齢と日付）
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button></div>
+      </div>
+
+      <div class="pane" id="pText" hidden>
+        <h2>年齢と日付を入れる</h2>
+        <div class="txtrow">
+          <label class="field">年齢<span class="agewrap"><input id="ageIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="例 90"><b>歳</b></span></label>
+          <label class="field">日付<input id="dateIn" type="date"></label>
+        </div>
+        <p class="hint">日付は、はじめは今日になっています。入れなかったものは、カードに出ません。</p>
+        <p class="hint">カードの上の文字は、指で動かせます。</p>
+        <button class="btn sub" id="btnToEdit" type="button">2にもどる</button>
         <div class="stick"><button class="btn primary big" id="btnMake" type="button" style="width:100%">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           できあがり
@@ -458,7 +468,7 @@ function whiteSpot(c){const r=regions(c,300,(d,k)=>d[k+3]>200&&d[k]>=236&&d[k+1]
   if(!r)return null;const kind=r.fill>0.9?'rect':Math.abs(r.bw/r.bh-1)<0.12?'circle':'ellipse';
   if(kind==='circle'){const m=Math.max(r.w,r.h);return{kind,x:r.x+r.w/2-m/2,y:r.y+r.h/2-m/2,w:m,h:m};}return{kind,x:r.x,y:r.y,w:r.w,h:r.h};}
 
-async function selectFrame(f){if(st.cur&&st.cur!==f)st.cur.prev=null;st.cur=f;if(st.mode==='done'&&st.photo)setMode('edit');
+async function selectFrame(f){if(st.cur&&st.cur!==f)st.cur.prev=null;st.cur=f;if((st.mode==='done'||st.mode==='text')&&st.photo)setMode('edit');
   if(f&&!f.prev){try{const img=await fileImg(f.png);f.prev=scaled(img,1500);drop(img);}catch(e){toast('フレームを読みこめませんでした');}}
   try{if(f)localStorage.setItem('bd.cur',f.id);}catch(e){}
   if(st.photo)fit();renderFrames();layoutCard();}
@@ -473,7 +483,7 @@ function layoutCard(){const stage=$('#stage'),card=$('#card');const none=!st.cur
 function draw(){const f=st.cur,x=vx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,view.width,view.height);if(!f)return;const k=view.width/f.w;x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,f.w,f.h);
   if(st.photo&&st.mode!=='start'){const {w:pw,h:ph}=dims(st.photo),t=st.t;x.imageSmoothingQuality='high';x.drawImage(st.pprev,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);}else placeholder(x,f.win);
   if(f.prev){x.globalAlpha=st.drag?0.45:1;x.drawImage(f.prev,0,0,f.w,f.h);x.globalAlpha=1;}
-  drawText(x,f,st.mode==='edit'?(tdrag?'on':'soft'):false);}
+  drawText(x,f,st.mode==='text'?(tdrag?'on':'soft'):false);}
 new ResizeObserver(layoutCard).observe($('#stage'));
 
 /* ---------- age and date on the card ---------- */
@@ -515,6 +525,7 @@ function drawText(x,f,guide,sample,handles){const b=textBox(f,x,sample);if(!b)re
   x.restore();return b;}
 for(const id of ['ageIn','dateIn'])$('#'+id).addEventListener('input',()=>req());
 $('#ageIn').addEventListener('change',e=>{e.target.value=normAge(e.target.value);req();});
+$('#ageIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
 function setDateFmt(v){dateFmt=['ad','wa','md'].includes(v)?v:'ad';for(const b of document.querySelectorAll('#dateFmt button'))b.setAttribute('aria-pressed',String(b.dataset.f===dateFmt));req();}
 for(const b of document.querySelectorAll('#dateFmt button'))b.onclick=()=>{setDateFmt(b.dataset.f);store.setMeta('datefmt',dateFmt).catch(()=>{});};
 function resetText(){$('#ageIn').value='';$('#dateIn').value=today();}
@@ -530,8 +541,9 @@ const pts=new Map();let g0=null,tdrag=null;
 const toFrame=e=>{const r=view.getBoundingClientRect(),k=st.cur.w/r.width;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k};};
 const cen=a=>({x:a.reduce((s,p)=>s+p.x,0)/a.length,y:a.reduce((s,p)=>s+p.y,0)/a.length});
 function gStart(){const a=[...pts.values()];if(!a.length){g0=null;return;}g0={t:{...st.t},c:cen(a),d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0};}
-view.addEventListener('pointerdown',e=>{if(st.mode!=='edit'||!st.photo)return;e.preventDefault();if(tdrag)return;
-  if(!pts.size){const b=textBox(st.cur,vx),p=toFrame(e),pd=st.cur.h*0.025;if(b&&Math.abs(p.x-b.x)<=b.bw/2+pd&&Math.abs(p.y-b.y)<=b.bh/2+pd){tdrag={id:e.pointerId,ox:p.x-b.x,oy:p.y-b.y};try{view.setPointerCapture(e.pointerId);}catch(_){}req();return;}}
+view.addEventListener('pointerdown',e=>{if(!st.photo||!st.cur)return;
+  if(st.mode==='text'){e.preventDefault();if(tdrag)return;const b=textBox(st.cur,vx),p=toFrame(e);if(!b)return;tdrag={id:e.pointerId,ox:p.x-b.x,oy:p.y-b.y};try{view.setPointerCapture(e.pointerId);}catch(_){}req();return;}
+  if(st.mode!=='edit')return;e.preventDefault();
   try{view.setPointerCapture(e.pointerId);}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});gStart();st.drag=true;req();});
 view.addEventListener('pointermove',e=>{if(tdrag&&e.pointerId===tdrag.id){const p=toFrame(e),f=st.cur;f.tp={x:Math.min(Math.max(p.x-tdrag.ox,0),f.w),y:Math.min(Math.max(p.y-tdrag.oy,0),f.h)};req();return;}
   if(!pts.has(e.pointerId)||!g0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()],c=cen(a),r=view.getBoundingClientRect(),k=st.cur.w/r.width;
@@ -545,9 +557,9 @@ view.addEventListener('wheel',e=>{if(st.mode!=='edit'||!st.photo)return;e.preven
 
 /* ---------- steps ---------- */
 function setMode(m){st.mode=m;const none=!st.frames.length;
-  $('#pStart').hidden=none||m!=='start';$('#pEdit').hidden=none||m!=='edit';$('#pDone').hidden=none||m!=='done';$('#noFrames').hidden=!none;
+  $('#pStart').hidden=none||m!=='start';$('#pEdit').hidden=none||m!=='edit';$('#pText').hidden=none||m!=='text';$('#pDone').hidden=none||m!=='done';$('#noFrames').hidden=!none;
   for(const li of document.querySelectorAll('#steps li')){if(li.dataset.m===m)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');}
-  const done=m==='done';view.hidden=done;$('#resultImg').hidden=!done;view.style.cursor=m==='edit'?'grab':'default';
+  const done=m==='done';view.hidden=done;$('#resultImg').hidden=!done;view.style.cursor=m==='edit'?'grab':m==='text'?'move':'default';
   if(m!=='done')$('#longpress').hidden=true;$('#btnResume').hidden=!(m==='start'&&st.photo);$('#panel').scrollTop=0;layoutCard();}
 function clearPhoto(){drop(st.photo);st.photo=null;st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;st.pdf=null;$('#resultImg').removeAttribute('src');}
 async function onPhoto(file){if(!file)return;if(!st.cur){toast('先にフレームを追加してください');return;}busy('写真を読みこんでいます');await nextPaint();
@@ -586,7 +598,9 @@ const savedCb=how=>{st.saved=true;if(how==='shared')toast('できました。お
 $('#btnSave').onclick=()=>{if(!st.pdf)return;shareFile(new File([st.pdf],`誕生日カード_${stamp()}.pdf`,{type:'application/pdf'}),savedCb);};
 $('#btnSaveImg').onclick=()=>{if(!st.result)return;shareFile(new File([st.result],`誕生日カード_${stamp()}.jpg`,{type:'image/jpeg'}),savedCb);};
 $('#btnNext').onclick=async()=>{if(!st.saved&&!(await ask('まだ保存していないようです。このカードを消して、つぎの人のカードをつくりますか？','消して、つぎへ')))return;clearPhoto();resetText();setMode('start');};
-$('#btnBack').onclick=()=>setMode('edit');
+$('#btnBack').onclick=()=>setMode('text');
+$('#btnToText').onclick=()=>setMode('text');
+$('#btnToEdit').onclick=()=>setMode('edit');
 $('#btnToStart').onclick=()=>setMode('start');
 $('#btnResume').onclick=()=>{if(st.photo)setMode('edit');};
 

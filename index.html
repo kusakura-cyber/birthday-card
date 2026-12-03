@@ -66,6 +66,7 @@ input{-webkit-user-select:text;user-select:text}
 .txtrow input{width:100%;min-height:56px;font:inherit;font-size:22px;font-weight:700;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .agewrap{display:flex;align-items:center;gap:8px}.agewrap b{font-size:22px}
 .txtrow input:focus{outline:none;border-color:var(--shu)}
+.txtrow.shiki{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .stick{position:sticky;bottom:-22px;margin:0 -20px -22px;padding:10px 20px 22px;background:linear-gradient(rgba(255,255,255,0),#fff 14px)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .seg button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1.3;padding:4px}
@@ -265,13 +266,19 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-f="md">12月3日</button>
         </div>
         <p class="hint">年齢と日付の文字は、フレームごとに「文字の設定」で場所・大きさ・色、無地の板を、それぞれ別に決められます。カードをつくる画面で文字を指で動かしても、その場所を覚えます。</p>
+        <h3 style="margin:8px 0 0;font-size:18px">色紙の大きさ</h3>
+        <div class="txtrow shiki">
+          <label class="field">横<span class="agewrap"><input id="shikiW" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"><b>cm</b></span></label>
+          <label class="field">縦<span class="agewrap"><input id="shikiH" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"><b>cm</b></span></label>
+        </div>
+        <p class="hint">カードは、この大きさぴったりで印刷されます。色紙の貼りたいところの大きさを入れてください（縦向きのフレームのときは、縦と横を入れかえて使います）。</p>
         <h3 style="margin:8px 0 0;font-size:18px">印刷する紙</h3>
         <div class="seg" id="paperSel" role="group" aria-label="印刷する紙">
           <button type="button" data-p="a4">A4</button>
           <button type="button" data-p="b4">B4</button>
           <button type="button" data-p="a3">A3</button>
         </div>
-        <p class="hint">B4かA3にすると、色紙（横24.2cm × 縦27.2cm）とぴったり同じ大きさで印刷されます。プリンターにその紙が入っているときに選んでください。A4だと、色紙より少し小さく（横20cm × 縦22.5cm）なります。</p>
+        <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
       </section>
       <section>
         <details open>
@@ -284,7 +291,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
             <li>写真を入れる場所に「まる」や「しかく」のわくを合わせて保存</li>
           </ol>
           <p>前に使った年齢や日付が入ったままのフレームは、そのまま追加して大丈夫です。「文字の設定」で<b>無地の板</b>をその文字の上に重ねると、隠して使えます。</p>
-          <p>スライドの大きさを色紙と同じ形（幅24.2cm × 高さ27.2cm）にしておくと、色紙の形で仕上がります。印刷する紙をB4かA3にすると色紙とぴったり同じ大きさに、A4だと横20cm × 縦22.5cmくらいになります。</p>
+          <p>スライドの大きさを、使っている色紙と同じ形（たとえば幅20.5cm × 高さ18cm）にしておくと、色紙にぴったりの形で仕上がります。印刷の大きさは、左の「色紙の大きさ」で決まります。</p>
         </details>
         <details>
           <summary>PCとつなぐ（さいしょに1回だけ）</summary>
@@ -605,20 +612,33 @@ async function makeCard(){const f=st.cur;if(!f||!st.photo)return;busy('カード
   catch(e){console.error(e);toast('うまくつくれませんでした。もう一度「できあがり」を押してください');}finally{busy(false);}}
 $('#btnMake').onclick=makeCard;
 
-/* ---------- print-ready PDF: A4, card as large as fits, thin cut line ---------- */
-/* the card is printed the size of a 色紙 (242 x 272 mm) when the paper is big enough (B4, A3); on A4 it is as big as fits */
-const SHIKI={w:242,h:272},PAPERS={a4:{w:210,h:297,n:'A4'},b4:{w:257,h:364,n:'B4'},a3:{w:297,h:420,n:'A3'}},MARGIN=5,PT=72/25.4;let paper='a4';
-function printSize(f){const land=f.w>f.h,P=PAPERS[paper]||PAPERS.a4,pw=land?P.h:P.w,ph=land?P.w:P.h,sw=land?SHIKI.h:SHIKI.w,sh=land?SHIKI.w:SHIKI.h;
-  const kS=Math.min(sw/f.w,sh/f.h),kP=Math.min((pw-2*MARGIN)/f.w,(ph-2*MARGIN)/f.h),k=Math.min(kS,kP);return{pw,ph,cw:f.w*k,ch:f.h*k,full:kS<=kP+1e-9,paper:P.n};}
-const cm=v=>(v/10).toFixed(1);
-function sizeNote(ps){$('#sizeNote').textContent=ps.full?`${ps.paper}の紙に、色紙いっぱいの大きさ（横${cm(ps.cw)}cm × 縦${cm(ps.ch)}cm）で印刷されます。うすい線にそって切って、色紙に貼ってください。`
-  :`${ps.paper}の紙に、横${cm(ps.cw)}cm × 縦${cm(ps.ch)}cmで印刷されます（${ps.paper}だと色紙より少し小さくなります）。うすい線にそって切って、色紙に貼ってください。`;}
+/* ---------- print-ready PDF: the card at the 色紙's size, on a portrait page, thin cut line ---------- */
+/* The page is always portrait, the paper every printer starts with: a landscape card is laid on its side so it is never
+   shrunk by a printer that does not turn the page. On paper too small for the 色紙 the card is as big as fits. */
+const PAPERS={a4:{w:210,h:297,n:'A4'},b4:{w:257,h:364,n:'B4'},a3:{w:297,h:420,n:'A3'}},MARGIN=5,PT=72/25.4;let paper='a4',shiki={w:205,h:180};
+function printSize(f){const P=PAPERS[paper]||PAPERS.a4,land=f.w>f.h,big=Math.max(shiki.w,shiki.h),small=Math.min(shiki.w,shiki.h),sw=land?big:small,sh=land?small:big;
+  const kS=Math.min(sw/f.w,sh/f.h),cw0=f.w*kS,ch0=f.h*kS,rot=cw0>ch0,ow=rot?ch0:cw0,oh=rot?cw0:ch0;
+  const kP=Math.min(1,(P.w-2*MARGIN)/ow,(P.h-2*MARGIN)/oh);return{pw:P.w,ph:P.h,cw:cw0*kP,ch:ch0*kP,rot,full:kP>=1-1e-9,paper:P.n};}
+const cm=v=>(Math.round(v)/10).toFixed(1);
+function sizeNote(ps){const side=ps.rot?'紙の中では、カードを横に寝かせてあります。':'';
+  $('#sizeNote').textContent=ps.full?`${ps.paper}の紙に、色紙の大きさ（横${cm(ps.cw)}cm × 縦${cm(ps.ch)}cm）で印刷されます。${side}うすい線にそって切って、色紙に貼ってください。`
+  :`${ps.paper}の紙に、横${cm(ps.cw)}cm × 縦${cm(ps.ch)}cmで印刷されます。色紙が${ps.paper}に入らないので少し小さくなります（「フレームの管理」で紙をB4かA3にすると、色紙の大きさになります）。${side}`;}
+const fmtCm=mm=>String(Math.round(mm)/10);
+function setShiki(v){const ok=x=>typeof x==='number'&&x>=50&&x<=420;shiki=v&&ok(v.w)&&ok(v.h)?{w:v.w,h:v.h}:{w:205,h:180};$('#shikiW').value=fmtCm(shiki.w);$('#shikiH').value=fmtCm(shiki.h);}
+for(const id of ['shikiW','shikiH']){const el=$('#'+id);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur();}});
+  el.addEventListener('change',async()=>{const v=parseFloat(String(el.value).replace(/[０-９．]/g,c=>c==='．'?'.':String.fromCharCode(c.charCodeAt(0)-0xFEE0)));
+    if(!(v>=5&&v<=42)){toast('5〜42cmの数字を入れてください');setShiki(shiki);return;}
+    const nv={...shiki,[id==='shikiW'?'w':'h']:Math.round(v*10)};setShiki(nv);store.setMeta('shiki',shiki).catch(()=>{});
+    if(st.result&&st.cur)try{await buildPdf();}catch(e){console.error(e);}});}
 async function buildPdf(){const ps=printSize(st.cur);st.pdf=await makePdf(st.result,st.iw,st.ih,ps);st.pdfPaper=ps.paper;sizeNote(ps);}
 function setPaper(v){paper=PAPERS[v]?v:'a4';for(const b of document.querySelectorAll('#paperSel button'))b.setAttribute('aria-pressed',String(b.dataset.p===paper));for(const el of document.querySelectorAll('.paperName'))el.textContent=PAPERS[paper].n;}
 for(const b of document.querySelectorAll('#paperSel button'))b.onclick=async()=>{setPaper(b.dataset.p);store.setMeta('paper',paper).catch(()=>{});if(st.result&&st.cur)try{await buildPdf();}catch(e){console.error(e);}};
 async function makePdf(jpeg,iw,ih,s){const enc=new TextEncoder(),n=v=>v.toFixed(2),jpg=new Uint8Array(await jpeg.arrayBuffer());
-  const W=s.pw*PT,H=s.ph*PT,cw=s.cw*PT,ch=s.ch*PT,cx=(W-cw)/2,cy=(H-ch)/2;
-  const draw=enc.encode(`q ${n(cw)} 0 0 ${n(ch)} ${n(cx)} ${n(cy)} cm /Im0 Do Q\nq 0.7 G 0.5 w ${n(cx)} ${n(cy)} ${n(cw)} ${n(ch)} re S Q\n`);
+  const W=s.pw*PT,H=s.ph*PT,cw=s.cw*PT,ch=s.ch*PT,ow=s.rot?ch:cw,oh=s.rot?cw:ch,cx=(W-ow)/2,cy=(H-oh)/2;
+  /* on its side: the card's top runs along the left edge of the cut line */
+  const m=s.rot?`0 ${n(cw)} ${n(-ch)} 0 ${n(cx+ch)} ${n(cy)}`:`${n(cw)} 0 0 ${n(ch)} ${n(cx)} ${n(cy)}`;
+  const draw=enc.encode(`q ${m} cm /Im0 Do Q\nq 0.7 G 0.5 w ${n(cx)} ${n(cy)} ${n(ow)} ${n(oh)} re S Q\n`);
   const parts=[],off=[];let len=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;};
   put('%PDF-1.4\n%âã\n');
   off[1]=len;put('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
@@ -838,7 +858,7 @@ async function seed(){if(await store.meta('seeded'))return;let n=0;
   recs.sort((a,b)=>a.created-b.created);st.frames=await Promise.all(recs.map(hydrate));
   let id=null;try{id=localStorage.getItem('bd.cur');}catch(e){}
   const f=st.frames.find(x=>x.id===id)||st.frames[0];if(f)await selectFrame(f);
-  try{setDateFmt(await store.meta('datefmt'));}catch(e){setDateFmt('ad');}try{setPaper(await store.meta('paper'));}catch(e){setPaper('a4');}resetText();
+  try{setDateFmt(await store.meta('datefmt'));}catch(e){setDateFmt('ad');}try{setPaper(await store.meta('paper'));}catch(e){setPaper('a4');}try{setShiki(await store.meta('shiki'));}catch(e){setShiki(null);}resetText();
   renderFrames();setMode('start');busy(false);})();
 }
 </script>

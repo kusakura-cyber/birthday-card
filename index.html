@@ -209,7 +209,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <label class="field">日付<input id="dateIn" type="date"></label>
         </div>
         <p class="hint">日付は、はじめは今日になっています。入れなかったものは、カードに出ません。</p>
-        <p class="hint">カードの上の文字は、指で動かせます。</p>
+        <p class="hint">年齢と日付は、それぞれ指で動かせます。</p>
         <button class="btn sub" id="btnToEdit" type="button">2にもどる</button>
         <div class="stick"><button class="btn primary big" id="btnMake" type="button" style="width:100%">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -264,7 +264,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-f="wa">令和8年12月3日</button>
           <button type="button" data-f="md">12月3日</button>
         </div>
-        <p class="hint">年齢と日付の文字は、フレームごとに「文字の設定」で場所・大きさ・色、無地の板を決められます。カードをつくる画面で文字を指で動かしても、その場所を覚えます。</p>
+        <p class="hint">年齢と日付の文字は、フレームごとに「文字の設定」で場所・大きさ・色、無地の板を、それぞれ別に決められます。カードをつくる画面で文字を指で動かしても、その場所を覚えます。</p>
       </section>
       <section>
         <details open>
@@ -359,8 +359,10 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
   <div class="setup-grid">
     <div class="setup-area" id="tsArea"><canvas id="tsView" aria-label="文字の見本"></canvas></div>
     <div class="setup-side">
-      <p class="lead">文字は指で動かせます。板をつけたときは、角の○を引っぱると板の大きさが変わります。</p>
-      <h3 class="sh">文字の背景</h3>
+      <p class="lead">年齢と日付は、それぞれ指で動かせます。さわった方の文字を、下で設定できます。板をつけたときは、角の○を引っぱると板の大きさが変わります。</p>
+      <h3 class="sh">設定する文字</h3>
+      <div class="seg two" id="tsWhich"><button type="button" data-v="age">年齢</button><button type="button" data-v="date">日付</button></div>
+      <h3 class="sh"><span class="who">年齢</span>の背景</h3>
       <div class="seg two" id="tsPlate"><button type="button" data-v="none">なし</button><button type="button" data-v="plate">無地の板をつける</button></div>
       <div id="tsPlateOpts" style="display:flex;flex-direction:column;gap:14px">
         <h3 class="sh">板の色</h3>
@@ -368,9 +370,9 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
         <h3 class="sh">板のふち</h3>
         <div class="seg two" id="tsBorder"><button type="button" data-v="0">なし</button><button type="button" data-v="1">あり</button></div>
       </div>
-      <h3 class="sh">文字の大きさ</h3>
+      <h3 class="sh"><span class="who">年齢</span>の大きさ</h3>
       <div class="seg two"><button type="button" id="tsSmall">小さく</button><button type="button" id="tsBig">大きく</button></div>
-      <h3 class="sh">文字の色</h3>
+      <h3 class="sh"><span class="who">年齢</span>の色</h3>
       <div class="swatches" id="tsTcol"></div>
       <p class="hint">「フレームに合わせる」は、板のまわりの色を読みとって同じ色にします。前の文字を隠したいときに使ってください。</p>
     </div>
@@ -443,7 +445,7 @@ const store=(()=>{let dbp=null,mem=false;const M={frames:new Map(),meta:new Map(
     setMeta:(k,v)=>go(()=>{M.meta.set(k,v);},()=>run('meta','readwrite',s=>s.put(v,k)))};})();
 let persistAsked=false;
 function askPersist(){if(persistAsked)return;persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
-const plain=f=>({id:f.id,name:f.name,w:f.w,h:f.h,win:f.win,tp:f.tp||null,plate:f.plate||null,tsz:f.tsz||1,tcol:f.tcol||null,png:f.png,thumb:f.thumb,created:f.created,sample:!!f.sample});
+const plain=f=>({id:f.id,name:f.name,w:f.w,h:f.h,win:f.win,tx:txFrom(f),png:f.png,thumb:f.thumb,created:f.created,sample:!!f.sample});
 
 /* ---------- frames ---------- */
 function placeholder(x,W){x.fillStyle='#ece3dd';x.fillRect(W.x,W.y,W.w,W.h);const cx=W.x+W.w/2,m=Math.min(W.w,W.h);x.fillStyle='#d8ccc4';x.beginPath();x.arc(cx,W.y+W.h*0.42,m*0.2,0,Math.PI*2);x.fill();x.beginPath();x.ellipse(cx,W.y+W.h*1.0,m*0.4,m*0.32,0,Math.PI,0);x.fill();}
@@ -483,7 +485,7 @@ function layoutCard(){const stage=$('#stage'),card=$('#card');const none=!st.cur
 function draw(){const f=st.cur,x=vx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,view.width,view.height);if(!f)return;const k=view.width/f.w;x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,f.w,f.h);
   if(st.photo&&st.mode!=='start'){const {w:pw,h:ph}=dims(st.photo),t=st.t;x.imageSmoothingQuality='high';x.drawImage(st.pprev,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);}else placeholder(x,f.win);
   if(f.prev){x.globalAlpha=st.drag?0.45:1;x.drawImage(f.prev,0,0,f.w,f.h);x.globalAlpha=1;}
-  drawText(x,f,st.mode==='text'?(tdrag?'on':'soft'):false);}
+  drawText(x,f,{guide:st.mode==='text',active:tdrag&&tdrag.key});}
 new ResizeObserver(layoutCard).observe($('#stage'));
 
 /* ---------- age and date on the card ---------- */
@@ -494,10 +496,23 @@ function fmtDate(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return
   if(dateFmt==='md')return `${mo}月${d}日`;
   if(dateFmt==='wa'){const t=y*10000+mo*100+d;const [era,base]=t>=20190501?['令和',2018]:t>=19890108?['平成',1988]:['昭和',1925];const ey=y-base;return `${era}${ey===1?'元':ey}年${mo}月${d}日`;}
   return `${y}年${mo}月${d}日`;}
-function cardLines(sample){let a=normAge($('#ageIn').value),d=fmtDate($('#dateIn').value);if(sample){a=a||'90';d=d||fmtDate(today());}const out=[];if(a)out.push({t:`${a}歳`,k:0.058});if(d)out.push({t:d,k:0.032});return out;}
+const KEYS=['age','date'],TK={age:0.058,date:0.032},TNAME={age:'年齢',date:'日付'};
+function itemText(k,sample){if(k==='age'){const a=normAge($('#ageIn').value)||(sample?'90':'');return a?`${a}歳`:'';}return fmtDate($('#dateIn').value)||(sample?fmtDate(today()):'');}
 const TCOLS=['#3b2a26','#111111','#c4384f','#ffffff'],PCOLS=['#ffffff','#fff6e5','#fde3ea','#e3f1fb','#e6f4ec'];
 const isHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 function cleanPlate(p){if(!p||!(+p.w>0)||!(+p.h>0))return null;return{w:+p.w,h:+p.h,color:p.color==='auto'||isHex(p.color)?p.color:'auto',border:p.border?1:0};}
+const num=v=>typeof v==='number'&&isFinite(v);
+function cleanItem(it){it=it&&typeof it==='object'?it:{};const has=num(it.x)&&num(it.y);return{x:has?it.x:null,y:has?it.y:null,sz:num(it.sz)?Math.min(3,Math.max(0.4,it.sz)):1,col:isHex(it.col)?it.col:null,plate:cleanPlate(it.plate)};}
+/* age and date each have a place, size, colour and plate. Frames saved before they moved separately kept one block
+   (tp, plate, tsz, tcol): split that block into two items so the card looks the same and the same area stays covered */
+function txFrom(r){if(r.tx&&typeof r.tx==='object')return{age:cleanItem(r.tx.age),date:cleanItem(r.tx.date)};
+  const sz=num(r.tsz)?Math.min(3,Math.max(0.4,r.tsz)):1,col=isHex(r.tcol)?r.tcol:null,mk=()=>({x:null,y:null,sz,col,plate:null}),tx={age:mk(),date:mk()};
+  const tp=r.tp&&num(r.tp.x)&&num(r.tp.y)?r.tp:null,pl=cleanPlate(r.plate);if((!tp&&!pl)||!num(r.h)||!r.win)return tx;
+  const H=r.h,aL=H*TK.age*sz*1.25,dL=H*TK.date*sz*1.25,h=aL+dL,c=tp||autoTextPos(r);tx.age.x=tx.date.x=c.x;
+  if(!pl){tx.age.y=c.y-h/2+aL/2;tx.date.y=c.y+h/2-dL/2;return tx;}
+  /* the two halves overlap a little so their rounded corners leave no gap where the old writing could show */
+  const bh=Math.max(pl.h,h+H*TK.age*sz*0.25),ah=bh*aL/h,dh=bh-ah,top=c.y-bh/2,ov=bh*0.1;
+  tx.age.y=top+(ah+ov)/2;tx.date.y=top+ah-ov+(dh+ov)/2;tx.age.plate={...pl,h:ah+ov};tx.date.plate={...pl,h:dh+ov};return tx;}
 const isLight=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>160;};
 /* the most common colour around the plate's edge, read from the frame, so the plate hides old writing */
 function sampleColor(f,b){const src=f.prev;if(!src)return'#ffffff';const k=src.width/f.w;const L=Math.floor((b.x-b.bw/2)*k),T=Math.floor((b.y-b.bh/2)*k),R=Math.ceil((b.x+b.bw/2)*k),B=Math.ceil((b.y+b.bh/2)*k);
@@ -506,23 +521,27 @@ function sampleColor(f,b){const src=f.prev;if(!src)return'#ffffff';const k=src.w
   for(let yy=y0;yy<y1;yy++)for(let xx=x0;xx<x1;xx++){if(xx>=L+band&&xx<R-band&&yy>=T+band&&yy<B-band)continue;const i=((yy-y0)*W+(xx-x0))*4;if(d[i+3]<128)continue;
     const key=(d[i]>>4)<<8|(d[i+1]>>4)<<4|(d[i+2]>>4);let e=cnt.get(key);if(!e){e=[0,0,0,0];cnt.set(key,e);}e[0]++;e[1]+=d[i];e[2]+=d[i+1];e[3]+=d[i+2];}
   let best=null;for(const e of cnt.values())if(!best||e[0]>best[0])best=e;if(!best)return'#ffffff';const h=v=>Math.round(v/best[0]).toString(16).padStart(2,'0');return'#'+h(best[1])+h(best[2])+h(best[3]);}
-function plateColor(f,b){const pl=f.plate;if(pl.color!=='auto')return pl.color;const key=[b.x,b.y,b.bw,b.bh].map(Math.round).join();if(f._ac&&f._ac.key===key)return f._ac.c;const c=sampleColor(f,b);f._ac={key,c};return c;}
+function plateColor(f,b){const pl=f.tx[b.key].plate;if(pl.color!=='auto')return pl.color;const key=[b.x,b.y,b.bw,b.bh].map(Math.round).join(),ac=f._ac||(f._ac={});
+  if(ac[b.key]&&ac[b.key].key===key)return ac[b.key].c;const c=sampleColor(f,b);ac[b.key]={key,c};return c;}
 function autoTextPos(f){const W=f.win,below=f.h-(W.y+W.h),above=W.y;
   if(below>=f.h*0.15||below>=above)return{x:W.x+W.w/2,y:Math.min(f.h-f.h*0.08,W.y+W.h+Math.max(f.h*0.09,below*0.28))};
   return{x:W.x+W.w/2,y:Math.max(f.h*0.08,W.y-Math.max(f.h*0.09,above*0.28))};}
-function textBox(f,x,sample){const lines=cardLines(sample),pl=f.plate;if(!lines.length&&!pl)return null;const sc=f.tsz||1;let w=0,h=0;
-  for(const l of lines){l.size=f.h*l.k*sc;x.font=`bold ${l.size}px ${JP}`;l.w=x.measureText(l.t).width;w=Math.max(w,l.w);h+=l.size*1.25;}
-  let bw=w,bh=h;if(pl){const pd=lines.length?lines[0].size*0.25:0;bw=Math.max(pl.w,w+pd*2);bh=Math.max(pl.h,h+pd);}
-  const p=f.tp||autoTextPos(f);return{lines,w,h,bw,bh,x:Math.min(Math.max(p.x,bw/2),f.w-bw/2),y:Math.min(Math.max(p.y,bh/2),f.h-bh/2)};}
+function autoItemPos(f,k){const c=autoTextPos(f),aL=f.h*TK.age*f.tx.age.sz*1.25,dL=f.h*TK.date*f.tx.date.sz*1.25,h=aL+dL;return k==='age'?{x:c.x,y:c.y-h/2+aL/2}:{x:c.x,y:c.y+h/2-dL/2};}
+function itemBox(f,k,x,sample){const it=f.tx[k],t=itemText(k,sample),pl=it.plate;if(!t&&!pl)return null;const size=f.h*TK[k]*it.sz;x.font=`bold ${size}px ${JP}`;
+  const w=t?x.measureText(t).width:0,lh=t?size*1.25:0;let bw=w,bh=lh;if(pl){const pd=t?size*0.25:0;bw=Math.max(pl.w,w+pd*2);bh=Math.max(pl.h,lh+pd);}
+  const p=it.x!=null?it:autoItemPos(f,k);return{key:k,t,size,w,bw,bh,x:Math.min(Math.max(p.x,bw/2),f.w-bw/2),y:Math.min(Math.max(p.y,bh/2),f.h-bh/2)};}
+const textBoxes=(f,x,sample)=>KEYS.map(k=>itemBox(f,k,x,sample)).filter(Boolean);
 const boxCorners=b=>[[b.x-b.bw/2,b.y-b.bh/2],[b.x+b.bw/2,b.y-b.bh/2],[b.x-b.bw/2,b.y+b.bh/2],[b.x+b.bw/2,b.y+b.bh/2]];
-function drawText(x,f,guide,sample,handles){const b=textBox(f,x,sample);if(!b)return null;const pl=f.plate,col=isHex(f.tcol)?f.tcol:TCOLS[0];
-  x.save();x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
-  if(pl){x.fillStyle=plateColor(f,b);rr(x,b.x-b.bw/2,b.y-b.bh/2,b.bw,b.bh,Math.min(b.bw,b.bh)*0.12);x.fill();if(pl.border){x.lineWidth=f.h*0.004;x.strokeStyle='rgba(59,42,38,.55)';x.stroke();}}
-  let y=b.y-b.h/2;for(const l of b.lines){const lh=l.size*1.25;y+=lh/2;x.font=`bold ${l.size}px ${JP}`;
-    if(!pl){x.lineWidth=l.size*0.2;x.strokeStyle=isLight(col)?'#3b2a26':'#fff';x.strokeText(l.t,b.x,y);}x.fillStyle=col;x.fillText(l.t,b.x,y);y+=lh/2;}
-  if(guide){const pd=f.h*0.012;x.setLineDash([f.h*0.012,f.h*0.008]);x.lineWidth=f.h*0.003;x.strokeStyle=guide==='on'?'#d63f2a':'rgba(214,63,42,.55)';x.strokeRect(b.x-b.bw/2-pd,b.y-b.bh/2-pd,b.bw+pd*2,b.bh+pd*2);}
-  if(handles&&pl){x.setLineDash([]);for(const [hx,hy] of boxCorners(b)){x.beginPath();x.arc(hx,hy,f.h*0.013,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.lineWidth=f.h*0.004;x.strokeStyle='#d63f2a';x.stroke();}}
-  x.restore();return b;}
+const inBox=(b,p,pd=0)=>Math.abs(p.x-b.x)<=b.bw/2+pd&&Math.abs(p.y-b.y)<=b.bh/2+pd;
+const boxDist=(b,p)=>Math.hypot(Math.max(0,Math.abs(p.x-b.x)-b.bw/2),Math.max(0,Math.abs(p.y-b.y)-b.bh/2));
+/* o: guide (dashed outlines), active (the item drawn as picked), sample (placeholder text), handles (plate corners of the active item) */
+function drawText(x,f,o={}){const bs=textBoxes(f,x,o.sample);x.save();x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+  for(const b of bs){const pl=f.tx[b.key].plate;if(!pl)continue;x.fillStyle=plateColor(f,b);rr(x,b.x-b.bw/2,b.y-b.bh/2,b.bw,b.bh,Math.min(b.bw,b.bh)*0.12);x.fill();if(pl.border){x.lineWidth=f.h*0.004;x.strokeStyle='rgba(59,42,38,.55)';x.stroke();}}
+  for(const b of bs){if(!b.t)continue;const it=f.tx[b.key],col=isHex(it.col)?it.col:TCOLS[0];x.font=`bold ${b.size}px ${JP}`;
+    if(!it.plate){x.lineWidth=b.size*0.2;x.strokeStyle=isLight(col)?'#3b2a26':'#fff';x.strokeText(b.t,b.x,b.y);}x.fillStyle=col;x.fillText(b.t,b.x,b.y);}
+  if(o.guide)for(const b of bs){const on=o.active===b.key,pd=f.h*0.012;x.setLineDash([f.h*0.012,f.h*0.008]);x.lineWidth=f.h*(on?0.004:0.003);x.strokeStyle=on?'#d63f2a':'rgba(214,63,42,.5)';x.strokeRect(b.x-b.bw/2-pd,b.y-b.bh/2-pd,b.bw+pd*2,b.bh+pd*2);
+    if(o.handles&&on&&f.tx[b.key].plate){x.setLineDash([]);for(const [hx,hy] of boxCorners(b)){x.beginPath();x.arc(hx,hy,f.h*0.013,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.lineWidth=f.h*0.004;x.strokeStyle='#d63f2a';x.stroke();}}}
+  x.restore();return bs;}
 for(const id of ['ageIn','dateIn'])$('#'+id).addEventListener('input',()=>req());
 $('#ageIn').addEventListener('change',e=>{e.target.value=normAge(e.target.value);req();});
 $('#ageIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
@@ -542,15 +561,15 @@ const toFrame=e=>{const r=view.getBoundingClientRect(),k=st.cur.w/r.width;return
 const cen=a=>({x:a.reduce((s,p)=>s+p.x,0)/a.length,y:a.reduce((s,p)=>s+p.y,0)/a.length});
 function gStart(){const a=[...pts.values()];if(!a.length){g0=null;return;}g0={t:{...st.t},c:cen(a),d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0};}
 view.addEventListener('pointerdown',e=>{if(!st.photo||!st.cur)return;
-  if(st.mode==='text'){e.preventDefault();if(tdrag)return;const b=textBox(st.cur,vx),p=toFrame(e);if(!b)return;tdrag={id:e.pointerId,ox:p.x-b.x,oy:p.y-b.y};try{view.setPointerCapture(e.pointerId);}catch(_){}req();return;}
+  if(st.mode==='text'){e.preventDefault();if(tdrag)return;const p=toFrame(e);let b=null,bd=Infinity;for(const c of textBoxes(st.cur,vx)){const d=boxDist(c,p);if(d<bd){bd=d;b=c;}}if(!b)return;tdrag={id:e.pointerId,key:b.key,ox:p.x-b.x,oy:p.y-b.y};try{view.setPointerCapture(e.pointerId);}catch(_){}req();return;}
   if(st.mode!=='edit')return;e.preventDefault();
   try{view.setPointerCapture(e.pointerId);}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});gStart();st.drag=true;req();});
-view.addEventListener('pointermove',e=>{if(tdrag&&e.pointerId===tdrag.id){const p=toFrame(e),f=st.cur;f.tp={x:Math.min(Math.max(p.x-tdrag.ox,0),f.w),y:Math.min(Math.max(p.y-tdrag.oy,0),f.h)};req();return;}
+view.addEventListener('pointermove',e=>{if(tdrag&&e.pointerId===tdrag.id){const p=toFrame(e),f=st.cur,it=f.tx[tdrag.key];it.x=Math.min(Math.max(p.x-tdrag.ox,0),f.w);it.y=Math.min(Math.max(p.y-tdrag.oy,0),f.h);req();return;}
   if(!pts.has(e.pointerId)||!g0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()],c=cen(a),r=view.getBoundingClientRect(),k=st.cur.w/r.width;
   let s=g0.t.s;if(a.length>1&&g0.d>0)s=g0.t.s*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g0.d;
   const fx0=(g0.c.x-r.left)*k,fy0=(g0.c.y-r.top)*k,fx1=(c.x-r.left)*k,fy1=(c.y-r.top)*k;
   st.t.x=fx1-(fx0-g0.t.x)*s/g0.t.s;st.t.y=fy1-(fy0-g0.t.y)*s/g0.t.s;st.t.s=s;clamp();req();});
-const gEnd=e=>{if(tdrag&&e.pointerId===tdrag.id){tdrag=null;const f=st.cur,b=textBox(f,vx);if(b)f.tp={x:b.x,y:b.y};store.put(plain(f)).catch(()=>{});req();return;}
+const gEnd=e=>{if(tdrag&&e.pointerId===tdrag.id){const f=st.cur,k=tdrag.key,b=itemBox(f,k,vx);tdrag=null;if(b){f.tx[k].x=b.x;f.tx[k].y=b.y;}store.put(plain(f)).catch(()=>{});req();return;}
   if(!pts.delete(e.pointerId))return;gStart();if(!pts.size){st.drag=false;req();}};
 view.addEventListener('pointerup',gEnd);view.addEventListener('pointercancel',gEnd);
 view.addEventListener('wheel',e=>{if(st.mode!=='edit'||!st.photo)return;e.preventDefault();const r=view.getBoundingClientRect(),k=st.cur.w/r.width;zoomBy(Math.exp(-e.deltaY*0.0015),(e.clientX-r.left)*k,(e.clientY-r.top)*k);},{passive:false});
@@ -571,7 +590,7 @@ $('#zIn').onclick=()=>zoomBy(1.15);$('#zOut').onclick=()=>zoomBy(1/1.15);$('#zRe
 async function makeCard(){const f=st.cur;if(!f||!st.photo)return;busy('カードをつくっています');await nextPaint();
   try{const full=await fileImg(f.png);let up=Math.max(1,3000/Math.max(f.w,f.h));if(f.w*f.h*up*up>MAXPX)up=Math.max(1,Math.sqrt(MAXPX/(f.w*f.h)));
     const c=cv(f.w*up,f.h*up),x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(c.width/f.w,0,0,c.height/f.h,0,0);
-    const {w:pw,h:ph}=dims(st.photo),t=st.t;x.drawImage(st.photo,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);x.drawImage(full,0,0,f.w,f.h);drop(full);drawText(x,f,false);
+    const {w:pw,h:ph}=dims(st.photo),t=st.t;x.drawImage(st.photo,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);x.drawImage(full,0,0,f.w,f.h);drop(full);drawText(x,f);
     const b=await toBlob(c,'image/jpeg',0.95),iw=c.width,ih=c.height;c.width=c.height=1;
     const ps=printSize(f);st.pdf=await makePdf(b,iw,ih,ps);
     $('#sizeNote').textContent=`A4の紙に、横${(ps.cw/10).toFixed(1)}cm × 縦${(ps.ch/10).toFixed(1)}cmで印刷されます。うすい線にそって切って、色紙に貼ってください。`;
@@ -721,47 +740,53 @@ function swatch(box,cols,cur,onPick,extra){box.textContent='';
   for(const c of cols){const b=document.createElement('button');b.type='button';b.style.setProperty('--c',c);b.setAttribute('aria-label',c);b.setAttribute('aria-pressed',String(cur===c));b.onclick=()=>onPick(c);box.append(b);}
   if(extra==='auto'){const l=document.createElement('label');l.className='sw-pick';const inp=document.createElement('input');inp.type='color';inp.value=isHex(cur)?cur:'#ffffff';inp.oninput=()=>onPick(inp.value.toLowerCase());l.append('えらぶ',inp);
     if(isHex(cur)&&!cols.includes(cur)){l.style.background=cur;l.setAttribute('aria-pressed','true');}box.append(l);}}
-function syncTs(){const pl=D.plate;for(const b of document.querySelectorAll('#tsPlate button'))b.setAttribute('aria-pressed',String((b.dataset.v==='plate')===!!pl));
+const tsIt=()=>D.tx[D.sel];
+function syncTs(){const it=tsIt(),pl=it.plate;for(const el of document.querySelectorAll('#tset .who'))el.textContent=TNAME[D.sel];
+  for(const b of document.querySelectorAll('#tsWhich button'))b.setAttribute('aria-pressed',String(b.dataset.v===D.sel));
+  for(const b of document.querySelectorAll('#tsPlate button'))b.setAttribute('aria-pressed',String((b.dataset.v==='plate')===!!pl));
   $('#tsPlateOpts').hidden=!pl;
-  if(pl){swatch($('#tsPcol'),PCOLS,pl.color,c=>{D.plate.color=c;D._ac=null;syncTs();tsReq();},'auto');for(const b of document.querySelectorAll('#tsBorder button'))b.setAttribute('aria-pressed',String(+b.dataset.v===pl.border));}
-  swatch($('#tsTcol'),TCOLS,D.tcol,c=>{D.tcol=c;syncTs();tsReq();});}
+  if(pl){swatch($('#tsPcol'),PCOLS,pl.color,c=>{tsIt().plate.color=c;syncTs();tsReq();},'auto');for(const b of document.querySelectorAll('#tsBorder button'))b.setAttribute('aria-pressed',String(+b.dataset.v===pl.border));}
+  swatch($('#tsTcol'),TCOLS,isHex(it.col)?it.col:TCOLS[0],c=>{tsIt().col=c;syncTs();tsReq();});}
+const tsFix=()=>{for(const k of KEYS){const b=itemBox(D,k,tsx,true);if(b){D.tx[k].x=b.x;D.tx[k].y=b.y;}}};
 async function openTset(f){busy('ひらいています');await nextPaint();
   try{if(!f.prev){const img=await fileImg(f.png);f.prev=scaled(img,1500);drop(img);}}catch(e){busy(false);toast('フレームを読みこめませんでした');return;}
-  Df=f;D={w:f.w,h:f.h,win:f.win,prev:f.prev,tp:f.tp?{...f.tp}:null,plate:f.plate?{...f.plate}:null,tsz:f.tsz||1,tcol:isHex(f.tcol)?f.tcol:TCOLS[0]};
-  const b=textBox(D,tsx,true);if(b)D.tp={x:b.x,y:b.y};$('#tsetTitle').textContent=`文字の設定：${f.name}`;
+  Df=f;D={w:f.w,h:f.h,win:f.win,prev:f.prev,tx:txFrom(f),sel:'age',last:{}};tsFix();$('#tsetTitle').textContent=`文字の設定：${f.name}`;
   syncTs();busy(false);$('#tset').hidden=false;layoutTs();}
 function closeTset(){$('#tset').hidden=true;if(Df&&Df!==st.cur)Df.prev=null;D=Df=null;}
 function layoutTs(){if(!D||$('#tset').hidden)return;const area=$('#tsArea'),W=area.clientWidth-32,H=area.clientHeight-32;if(W<=0||H<=0)return;const ar=D.w/D.h;let w=W,h=w/ar;if(h>H){h=H;w=h*ar;}w=Math.floor(w);h=Math.floor(h);
   tsv.style.width=w+'px';tsv.style.height=h+'px';const dpr=Math.min(window.devicePixelRatio||1,2);tsv.width=Math.round(w*dpr);tsv.height=Math.round(h*dpr);drawTs();}
 new ResizeObserver(layoutTs).observe($('#tsArea'));
-function drawTs(){if(!D)return;const x=tsx,k=tsv.width/D.w;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,tsv.width,tsv.height);x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,D.w,D.h);placeholder(x,D.win);x.drawImage(D.prev,0,0,D.w,D.h);drawText(x,D,tg?'on':'soft',true,true);const i=$('#tsPcol .sw-auto i');if(i&&D._ac)i.style.background=D._ac.c;}
+function drawTs(){if(!D)return;const x=tsx,k=tsv.width/D.w;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,tsv.width,tsv.height);x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,D.w,D.h);placeholder(x,D.win);x.drawImage(D.prev,0,0,D.w,D.h);drawText(x,D,{guide:true,active:D.sel,sample:true,handles:true});const i=$('#tsPcol .sw-auto i'),ac=D._ac&&D._ac[D.sel];if(i&&ac)i.style.background=ac.c;}
 const toD=e=>{const r=tsv.getBoundingClientRect();return{x:(e.clientX-r.left)*D.w/r.width,y:(e.clientY-r.top)*D.h/r.height};};
-tsv.addEventListener('pointerdown',e=>{if(!D)return;e.preventDefault();const p=toD(e),b=textBox(D,tsx,true);if(!b)return;try{tsv.setPointerCapture(e.pointerId);}catch(_){}
-  if(D.plate){const hr=D.h*0.035,cs=boxCorners(b),hi=cs.findIndex(([hx,hy])=>Math.hypot(hx-p.x,hy-p.y)<hr);if(hi>=0){const o=cs[3-hi];tg={type:'size',ax:o[0],ay:o[1]};tsReq();return;}}
-  if(!(Math.abs(p.x-b.x)<=b.bw/2&&Math.abs(p.y-b.y)<=b.bh/2))D.tp={x:p.x,y:p.y};const c=D.tp||b;tg={type:'move',ox:p.x-c.x,oy:p.y-c.y};tsReq();});
-tsv.addEventListener('pointermove',e=>{if(!tg||!D)return;const p=toD(e);
-  if(tg.type==='move'){D.tp={x:Math.min(Math.max(p.x-tg.ox,0),D.w),y:Math.min(Math.max(p.y-tg.oy,0),D.h)};}
-  else{const mn=D.h*0.03;D.plate.w=Math.max(mn,Math.abs(p.x-tg.ax));D.plate.h=Math.max(mn,Math.abs(p.y-tg.ay));D.tp={x:(p.x+tg.ax)/2,y:(p.y+tg.ay)/2};}
+tsv.addEventListener('pointerdown',e=>{if(!D)return;e.preventDefault();const p=toD(e);try{tsv.setPointerCapture(e.pointerId);}catch(_){}
+  const sb=itemBox(D,D.sel,tsx,true);
+  if(sb&&tsIt().plate){const hr=D.h*0.035,cs=boxCorners(sb),hi=cs.findIndex(([hx,hy])=>Math.hypot(hx-p.x,hy-p.y)<hr);if(hi>=0){const o=cs[3-hi];tg={type:'size',ax:o[0],ay:o[1]};tsReq();return;}}
+  const pd=D.h*0.012;let hit=sb&&inBox(sb,p,pd)?sb:null;if(!hit)for(const b of textBoxes(D,tsx,true))if(inBox(b,p,pd)){hit=b;break;}
+  if(hit&&hit.key!==D.sel){D.sel=hit.key;syncTs();}
+  const it=tsIt();if(!hit){it.x=p.x;it.y=p.y;}const c=hit||it;tg={type:'move',ox:p.x-c.x,oy:p.y-c.y};tsReq();});
+tsv.addEventListener('pointermove',e=>{if(!tg||!D)return;const p=toD(e),it=tsIt();
+  if(tg.type==='move'){it.x=Math.min(Math.max(p.x-tg.ox,0),D.w);it.y=Math.min(Math.max(p.y-tg.oy,0),D.h);}
+  else{const mn=D.h*0.03;it.plate.w=Math.max(mn,Math.abs(p.x-tg.ax));it.plate.h=Math.max(mn,Math.abs(p.y-tg.ay));it.x=(p.x+tg.ax)/2;it.y=(p.y+tg.ay)/2;}
   tsReq();});
-const tgEnd=()=>{if(!tg)return;tg=null;const b=textBox(D,tsx,true);if(b){D.tp={x:b.x,y:b.y};if(D.plate){D.plate.w=b.bw;D.plate.h=b.bh;}}tsReq();};
+const tgEnd=()=>{if(!tg)return;tg=null;const it=tsIt(),b=itemBox(D,D.sel,tsx,true);if(b){it.x=b.x;it.y=b.y;if(it.plate){it.plate.w=b.bw;it.plate.h=b.bh;}}tsReq();};
 tsv.addEventListener('pointerup',tgEnd);tsv.addEventListener('pointercancel',tgEnd);
-for(const b of document.querySelectorAll('#tsPlate button'))b.onclick=()=>{if(b.dataset.v==='plate'){if(!D.plate){const bx=textBox(D,tsx,true);const pd=bx.lines[0]?bx.lines[0].size*0.5:D.h*0.03;D.plate=D._lastPlate||{w:bx.w+pd*2,h:bx.h+pd,color:'auto',border:0};}}else{if(D.plate)D._lastPlate=D.plate;D.plate=null;}D._ac=null;syncTs();tsReq();};
-for(const b of document.querySelectorAll('#tsBorder button'))b.onclick=()=>{if(D.plate){D.plate.border=+b.dataset.v;syncTs();tsReq();}};
-$('#tsSmall').onclick=()=>{D.tsz=Math.max(0.4,D.tsz/1.12);tsReq();};$('#tsBig').onclick=()=>{D.tsz=Math.min(3,D.tsz*1.12);tsReq();};
+for(const b of document.querySelectorAll('#tsWhich button'))b.onclick=()=>{D.sel=b.dataset.v;syncTs();tsReq();};
+for(const b of document.querySelectorAll('#tsPlate button'))b.onclick=()=>{const it=tsIt();if(b.dataset.v==='plate'){if(!it.plate){const bx=itemBox(D,D.sel,tsx,true),pd=bx.size*0.5;it.plate=D.last[D.sel]||{w:bx.w+pd*2,h:bx.size*1.25+pd,color:'auto',border:0};}}else{if(it.plate)D.last[D.sel]=it.plate;it.plate=null;}syncTs();tsReq();};
+for(const b of document.querySelectorAll('#tsBorder button'))b.onclick=()=>{const it=tsIt();if(it.plate){it.plate.border=+b.dataset.v;syncTs();tsReq();}};
+$('#tsSmall').onclick=()=>{const it=tsIt();it.sz=Math.max(0.4,it.sz/1.12);tsReq();};$('#tsBig').onclick=()=>{const it=tsIt();it.sz=Math.min(3,it.sz*1.12);tsReq();};
 $('#tsCancel').onclick=closeTset;
-$('#tsSave').onclick=async()=>{const f=Df;if(!f)return;const b=textBox(D,tsx,true);if(b)D.tp={x:b.x,y:b.y};
-  f.tp=D.tp;f.plate=D.plate?cleanPlate(D.plate):null;f.tsz=D.tsz;f.tcol=D.tcol;f._ac=null;
+$('#tsSave').onclick=async()=>{const f=Df;if(!f)return;tsFix();f.tx=txFrom(D);f._ac=null;
   try{await store.put(plain(f));toast('文字の設定を保存しました');}catch(e){toast('保存できませんでした');}closeTset();req();};
 
 /* ---------- backup ---------- */
 $('#btnExport').onclick=async()=>{if(!st.frames.length){toast('フレームがありません');return;}busy('まとめています');await nextPaint();
-  try{const out={app:'bdcard',v:1,frames:[]};for(const f of st.frames)out.frames.push({name:f.name,w:f.w,h:f.h,win:f.win,tp:f.tp||null,plate:f.plate||null,tsz:f.tsz||1,tcol:f.tcol||null,sample:!!f.sample,png:await blobToDataURL(f.png),thumb:await blobToDataURL(f.thumb)});
+  try{const out={app:'bdcard',v:1,frames:[]};for(const f of st.frames)out.frames.push({name:f.name,w:f.w,h:f.h,win:f.win,tx:txFrom(f),sample:!!f.sample,png:await blobToDataURL(f.png),thumb:await blobToDataURL(f.thumb)});
     const file=new File([JSON.stringify(out)],`誕生日フレーム_バックアップ_${stamp()}.json`,{type:'application/json'});busy(false);
     modal(`フレーム${out.frames.length}こを1つのファイルにまとめました。保存先は「"ファイル"に保存」→ PCのフォルダがおすすめです。`,'保存する','とじる',()=>shareFile(file));}
   catch(e){console.error(e);busy(false);toast('まとめられませんでした');}};
 $('#impIn').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;busy('読みこんでいます');await nextPaint();
   try{const data=JSON.parse(await file.text());if(!data||data.app!=='bdcard'||!Array.isArray(data.frames))throw new Error('format');let n=0;
-    for(const r of data.frames){const rec={id:uid(),name:String(r.name||'フレーム').slice(0,30),w:+r.w,h:+r.h,win:{x:+r.win.x,y:+r.win.y,w:+r.win.w,h:+r.win.h},tp:r.tp&&isFinite(r.tp.x)&&isFinite(r.tp.y)?{x:+r.tp.x,y:+r.tp.y}:null,plate:cleanPlate(r.plate),tsz:Math.min(3,Math.max(0.4,+r.tsz||1)),tcol:/^#[0-9a-f]{6}$/i.test(r.tcol||'')?r.tcol:null,png:dataURLToBlob(r.png),thumb:dataURLToBlob(r.thumb),created:Date.now()+n,sample:!!r.sample};
+    for(const r of data.frames){const rec={id:uid(),name:String(r.name||'フレーム').slice(0,30),w:+r.w,h:+r.h,win:{x:+r.win.x,y:+r.win.y,w:+r.win.w,h:+r.win.h},tx:txFrom({...r,w:+r.w,h:+r.h,win:{x:+r.win.x,y:+r.win.y,w:+r.win.w,h:+r.win.h}}),png:dataURLToBlob(r.png),thumb:dataURLToBlob(r.thumb),created:Date.now()+n,sample:!!r.sample};
       await store.put(rec);st.frames.push(await hydrate(rec));n++;}
     if(!st.cur&&st.frames[0])await selectFrame(st.frames[0]);renderAdmin();renderFrames();setMode(st.mode);askPersist();toast(`フレームを${n}こ読みこみました`);}
   catch(err){console.error(err);toast('このファイルは読みこめませんでした');}finally{busy(false);}});

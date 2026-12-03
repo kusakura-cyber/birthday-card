@@ -70,7 +70,8 @@ input{-webkit-user-select:text;user-select:text}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .seg button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1.3;padding:4px}
 .seg button[aria-pressed="true"]{border-color:var(--shu);background:var(--shu);color:#fff}
-.row3 .btn{min-height:54px;font-size:17px;padding:6px}
+.row3 .btn,.row2 .btn{min-height:54px;font-size:17px;padding:6px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .fr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;border:3px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:14px;line-height:1.3;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fr img{width:100%;aspect-ratio:242/272;object-fit:contain;background:var(--soft);border-radius:6px}
@@ -175,6 +176,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>
           iPadの写真からえらぶ
         </label>
+        <button class="btn sub" id="btnResume" type="button" hidden>さっきの写真のまま 2へすすむ</button>
         <p class="hint">カメラが開きます。顔が真ん中に来るように撮ってください。</p>
         <p class="hint">写真はこのiPadの中だけで使われ、どこにも送られません。</p>
       </div>
@@ -195,7 +197,10 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button class="btn sub" id="zIn" type="button">大きく</button>
           <button class="btn sub" id="zReset" type="button">もとに戻す</button>
         </div>
-        <label class="btn ghost" for="camIn">写真をとりなおす</label>
+        <div class="row2">
+          <button class="btn sub" id="btnToStart" type="button">1にもどる</button>
+          <label class="btn sub" for="camIn">写真をとりなおす</label>
+        </div>
         <div class="stick"><button class="btn primary big" id="btnMake" type="button" style="width:100%">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           できあがり
@@ -466,7 +471,7 @@ function layoutCard(){const stage=$('#stage'),card=$('#card');const none=!st.cur
   const ar=st.cur.w/st.cur.h,W=stage.clientWidth-40,H=stage.clientHeight-40;if(W<=0||H<=0)return;let w=W,h=w/ar;if(h>H){h=H;w=h*ar;}w=Math.floor(w);h=Math.floor(h);
   card.style.width=w+'px';card.style.height=h+'px';if(w!==cssW||h!==cssH){cssW=w;cssH=h;const dpr=Math.min(window.devicePixelRatio||1,3);view.width=Math.round(w*dpr);view.height=Math.round(h*dpr);}draw();}
 function draw(){const f=st.cur,x=vx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,view.width,view.height);if(!f)return;const k=view.width/f.w;x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,f.w,f.h);
-  if(st.photo){const {w:pw,h:ph}=dims(st.photo),t=st.t;x.imageSmoothingQuality='high';x.drawImage(st.pprev,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);}else placeholder(x,f.win);
+  if(st.photo&&st.mode!=='start'){const {w:pw,h:ph}=dims(st.photo),t=st.t;x.imageSmoothingQuality='high';x.drawImage(st.pprev,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);}else placeholder(x,f.win);
   if(f.prev){x.globalAlpha=st.drag?0.45:1;x.drawImage(f.prev,0,0,f.w,f.h);x.globalAlpha=1;}
   drawText(x,f,st.mode==='edit'?(tdrag?'on':'soft'):false);}
 new ResizeObserver(layoutCard).observe($('#stage'));
@@ -543,7 +548,7 @@ function setMode(m){st.mode=m;const none=!st.frames.length;
   $('#pStart').hidden=none||m!=='start';$('#pEdit').hidden=none||m!=='edit';$('#pDone').hidden=none||m!=='done';$('#noFrames').hidden=!none;
   for(const li of document.querySelectorAll('#steps li')){if(li.dataset.m===m)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');}
   const done=m==='done';view.hidden=done;$('#resultImg').hidden=!done;view.style.cursor=m==='edit'?'grab':'default';
-  if(m!=='done')$('#longpress').hidden=true;$('#panel').scrollTop=0;layoutCard();}
+  if(m!=='done')$('#longpress').hidden=true;$('#btnResume').hidden=!(m==='start'&&st.photo);$('#panel').scrollTop=0;layoutCard();}
 function clearPhoto(){drop(st.photo);st.photo=null;st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;st.pdf=null;$('#resultImg').removeAttribute('src');}
 async function onPhoto(file){if(!file)return;if(!st.cur){toast('先にフレームを追加してください');return;}busy('写真を読みこんでいます');await nextPaint();
   try{const img=await fileImg(file);clearPhoto();st.photo=img;st.pprev=scaled(img,1800);fit();setMode('edit');}
@@ -582,6 +587,8 @@ $('#btnSave').onclick=()=>{if(!st.pdf)return;shareFile(new File([st.pdf],`誕生
 $('#btnSaveImg').onclick=()=>{if(!st.result)return;shareFile(new File([st.result],`誕生日カード_${stamp()}.jpg`,{type:'image/jpeg'}),savedCb);};
 $('#btnNext').onclick=async()=>{if(!st.saved&&!(await ask('まだ保存していないようです。このカードを消して、つぎの人のカードをつくりますか？','消して、つぎへ')))return;clearPhoto();resetText();setMode('start');};
 $('#btnBack').onclick=()=>setMode('edit');
+$('#btnToStart').onclick=()=>setMode('start');
+$('#btnResume').onclick=()=>{if(st.photo)setMode('edit');};
 
 /* ---------- frame management ---------- */
 function renderAdmin(){const ul=$('#frameList');ul.textContent='';

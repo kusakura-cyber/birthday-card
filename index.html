@@ -279,7 +279,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-p="a3">A3</button>
         </div>
         <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
-        <p class="hint" id="appVer">アプリの版：12月3日 その9</p>
+        <p class="hint" id="appVer">アプリの版：12月3日 その10</p>
       </section>
       <section>
         <details open>
@@ -460,11 +460,33 @@ const store=(()=>{let dbp=null,mem=false;const M={frames:new Map(),meta:new Map(
     setMeta:(k,v)=>go(()=>{M.meta.set(k,v);},()=>run('meta','readwrite',s=>s.put(v,k)))};})();
 let persistAsked=false;
 function askPersist(){if(persistAsked)return;persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
-const plain=f=>({id:f.id,name:f.name,w:f.w,h:f.h,win:f.win,tx:txFrom(f),png:f.png,thumb:f.thumb,created:f.created,sample:!!f.sample});
+const plain=f=>({id:f.id,name:f.name,w:f.w,h:f.h,win:f.win,trim:f.trim?1:0,tx:txFrom(f),png:f.png,thumb:f.thumb,created:f.created,sample:!!f.sample});
 
 /* ---------- frames ---------- */
 function placeholder(x,W){x.fillStyle='#ece3dd';x.fillRect(W.x,W.y,W.w,W.h);const cx=W.x+W.w/2,m=Math.min(W.w,W.h);x.fillStyle='#d8ccc4';x.beginPath();x.arc(cx,W.y+W.h*0.42,m*0.2,0,Math.PI*2);x.fill();x.beginPath();x.ellipse(cx,W.y+W.h*1.0,m*0.4,m*0.32,0,Math.PI,0);x.fill();}
 async function makeThumb(src,win){const tw=280,k=tw/src.width;const c=cv(tw,src.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,0,0);placeholder(x,win);x.drawImage(scaled(src,tw*2),0,0,src.width,src.height);return toBlob(c,'image/jpeg',0.85);}
+/* White paper round the design (a PowerPoint slide's margin) would print as a white border inside the cut line,
+   so the card would not fill the 色紙. Find the design's edges: rows and columns of opaque near-pure white are margin.
+   Only trimmed when the corners are white, so a design that runs to the edge is left alone. */
+function contentBox(c){const W=c.width,H=c.height;let d;try{d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;}catch(e){return null;}
+  const wh=i=>d[i+3]>240&&d[i]>=248&&d[i+1]>=248&&d[i+2]>=248;
+  if(![0,W-1,(H-1)*W,(H-1)*W+W-1].every(p=>wh(p*4)))return null;
+  const row=y=>{let n=0;const lim=W*0.003;for(let x=0;x<W;x++)if(!wh((y*W+x)*4)&&++n>lim)return false;return true;};
+  const col=(x,y0,y1)=>{let n=0;const lim=(y1-y0)*0.003;for(let y=y0;y<y1;y++)if(!wh((y*W+x)*4)&&++n>lim)return false;return true;};
+  let t=0;while(t<H-1&&row(t))t++;let b=H;while(b>t+1&&row(b-1))b--;let l=0;while(l<W-1&&col(l,t,b))l++;let r=W;while(r>l+1&&col(r-1,t,b))r--;
+  if(r-l<W*0.4||b-t<H*0.4)return null;
+  if(Math.max(t,H-b)<H*0.004&&Math.max(l,W-r)<W*0.004)return null;
+  return{x:l,y:t,w:r-l,h:b-t};}
+/* cut a saved frame down to its design, keeping the photo window, the text places and the text size where they were */
+async function trimFrame(f){const img=await fileImg(f.png);const c=cv(f.w,f.h);c.getContext('2d').drawImage(img,0,0,f.w,f.h);drop(img);
+  const b=contentBox(c);
+  if(b){const o=cv(b.w,b.h);o.getContext('2d').drawImage(c,b.x,b.y,b.w,b.h,0,0,b.w,b.h);const W0=f.win,oh=f.h;
+    const x0=Math.max(0,W0.x-b.x),y0=Math.max(0,W0.y-b.y);f.win={x:x0,y:y0,w:Math.max(1,Math.min(b.w,W0.x-b.x+W0.w)-x0),h:Math.max(1,Math.min(b.h,W0.y-b.y+W0.h)-y0)};
+    for(const k of KEYS){const it=f.tx[k];if(it.x!=null){it.x-=b.x;it.y-=b.y;}it.sz=Math.min(3,Math.max(0.4,it.sz*oh/b.h));}
+    f.w=b.w;f.h=b.h;f.png=await toBlob(o,'image/png');f.thumb=await makeThumb(o,f.win);f.thumbSrc=await blobSrc(f.thumb);f.prev=null;f._ac=null;o.width=o.height=1;}
+  c.width=c.height=1;f.trim=1;await store.put(plain(f));return!!b;}
+async function trimAll(){const todo=st.frames.filter(f=>!f.trim&&!f.sample);let n=0;if(!todo.length)return 0;busy('フレームのまわりの白い余白を切っています');await nextPaint();
+  for(const f of todo){try{if(await trimFrame(f))n++;}catch(e){console.warn(e);}}return n;}
 async function hydrate(rec){return Object.assign(plain(rec),{prev:null,thumbSrc:await blobSrc(rec.thumb)});}
 /* look at a small copy of the image and find connected areas of pixels that pass test() */
 function regions(c,max,test){const W=c.width,H=c.height,k=Math.min(1,max/Math.max(W,H));const gw=Math.max(1,Math.round(W*k)),gh=Math.max(1,Math.round(H*k));const t=cv(gw,gh);const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,gw,gh);const d=x.getImageData(0,0,gw,gh).data,N=gw*gh;
@@ -618,7 +640,8 @@ $('#btnMake').onclick=makeCard;
    shrunk by a printer that does not turn the page. On paper too small for the 色紙 the card is as big as fits. */
 const PAPERS={a4:{w:210,h:297,n:'A4'},b4:{w:257,h:364,n:'B4'},a3:{w:297,h:420,n:'A3'}},MARGIN=5,PT=72/25.4;let paper='a4',shiki={w:205,h:180};
 function printSize(f){const P=PAPERS[paper]||PAPERS.a4,land=f.w>f.h,big=Math.max(shiki.w,shiki.h),small=Math.min(shiki.w,shiki.h),sw=land?big:small,sh=land?small:big;
-  const kS=Math.min(sw/f.w,sh/f.h),cw0=f.w*kS,ch0=f.h*kS,rot=cw0>ch0,ow=rot?ch0:cw0,oh=rot?cw0:ch0;
+  const kS=Math.min(sw/f.w,sh/f.h);let cw0=f.w*kS,ch0=f.h*kS;if(sw/cw0<=1.05&&sh/ch0<=1.05){cw0=sw;ch0=sh;}/* a shape a few % off the 色紙's is stretched that little to fill it edge to edge */
+  const rot=cw0>ch0,ow=rot?ch0:cw0,oh=rot?cw0:ch0;
   const kP=Math.min(1,(P.w-2*MARGIN)/ow,(P.h-2*MARGIN)/oh);return{pw:P.w,ph:P.h,cw:cw0*kP,ch:ch0*kP,rot,full:kP>=1-1e-9,paper:P.n};}
 const cm=v=>(Math.round(v)/10).toFixed(1);
 function sizeNote(ps){const side=ps.rot?'紙の中では、カードを横に寝かせてあります。':'';
@@ -761,9 +784,10 @@ for(const b of document.querySelectorAll('.tools button'))b.onclick=()=>setTool(
 $('#setupReset').onclick=()=>{S.work=cloneCv(S.orig);S.shape=null;if(largestHole(S.work))setTool('ok');else setTool(S.spot?S.spot.kind:'circle');refreshPrev();};
 $('#setupCancel').onclick=()=>{$('#setup').hidden=true;S.orig=S.work=S.prev=null;};
 $('#setupSave').onclick=async()=>{busy('保存しています');await nextPaint();
-  try{const out=cloneCv(S.work);if(S.shape){const x=out.getContext('2d');x.globalCompositeOperation='destination-out';pathShape(x,S.shape);x.fill();}
+  try{let out=cloneCv(S.work);if(S.shape){const x=out.getContext('2d');x.globalCompositeOperation='destination-out';pathShape(x,S.shape);x.fill();}
+    const tb=contentBox(out);if(tb){const o=cv(tb.w,tb.h);o.getContext('2d').drawImage(out,tb.x,tb.y,tb.w,tb.h,0,0,tb.w,tb.h);out.width=out.height=1;out=o;}
     const win=largestHole(out);if(!win){busy(false);toast('写真を入れる場所がまだありません。「まる」か「しかく」を置いてください');return;}
-    const rec={id:uid(),name:$('#frameName').value.trim()||'フレーム',w:out.width,h:out.height,win,png:await toBlob(out,'image/png'),thumb:await makeThumb(out,win),created:Date.now()};
+    const rec={id:uid(),name:$('#frameName').value.trim()||'フレーム',w:out.width,h:out.height,win,trim:1,png:await toBlob(out,'image/png'),thumb:await makeThumb(out,win),created:Date.now()};
     await store.put(rec);const f=await hydrate(rec);st.frames.push(f);$('#setup').hidden=true;S.orig=S.work=S.prev=null;
     await selectFrame(f);renderAdmin();if(st.mode!=='edit'&&st.mode!=='done')setMode('start');askPersist();toast('フレームを追加しました');}
   catch(e){console.error(e);toast('保存できませんでした');}finally{busy(false);}};
@@ -824,6 +848,7 @@ $('#impIn').addEventListener('change',async e=>{const file=e.target.files&&e.tar
   try{const data=JSON.parse(await file.text());if(!data||data.app!=='bdcard'||!Array.isArray(data.frames))throw new Error('format');let n=0;
     for(const r of data.frames){const rec={id:uid(),name:String(r.name||'フレーム').slice(0,30),w:+r.w,h:+r.h,win:{x:+r.win.x,y:+r.win.y,w:+r.win.w,h:+r.win.h},tx:txFrom({...r,w:+r.w,h:+r.h,win:{x:+r.win.x,y:+r.win.y,w:+r.win.w,h:+r.win.h}}),png:dataURLToBlob(r.png),thumb:dataURLToBlob(r.thumb),created:Date.now()+n,sample:!!r.sample};
       await store.put(rec);st.frames.push(await hydrate(rec));n++;}
+    try{await trimAll();}catch(e){console.warn(e);}busy('読みこんでいます');
     if(!st.cur&&st.frames[0])await selectFrame(st.frames[0]);renderAdmin();renderFrames();setMode(st.mode);askPersist();toast(`フレームを${n}こ読みこみました`);}
   catch(err){console.error(err);toast('このファイルは読みこめませんでした');}finally{busy(false);}});
 
@@ -857,10 +882,11 @@ async function seed(){if(await store.meta('seeded'))return;let n=0;
   try{await seed();}catch(e){console.warn(e);}
   let recs=[];try{recs=await store.all()||[];}catch(e){}
   recs.sort((a,b)=>a.created-b.created);st.frames=await Promise.all(recs.map(hydrate));
+  let trimmed=0;try{trimmed=await trimAll();}catch(e){console.warn(e);}
   let id=null;try{id=localStorage.getItem('bd.cur');}catch(e){}
   const f=st.frames.find(x=>x.id===id)||st.frames[0];if(f)await selectFrame(f);
   try{setDateFmt(await store.meta('datefmt'));}catch(e){setDateFmt('ad');}try{setPaper(await store.meta('paper'));}catch(e){setPaper('a4');}try{setShiki(await store.meta('shiki'));}catch(e){setShiki(null);}resetText();
-  renderFrames();setMode('start');busy(false);})();
+  renderFrames();setMode('start');busy(false);if(trimmed)toast(`フレーム${trimmed}こを、まわりの白い余白を切って色紙いっぱいにしました`);})();
 }
 </script>
 <!--SW--><script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script><!--/SW-->

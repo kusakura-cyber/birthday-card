@@ -1,5 +1,5 @@
 // オフラインでも開けるようにするための仕組み。写真やフレームはここを通りません。
-const V = 'bdcard-v1';
+const V = 'bdcard-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -11,8 +11,10 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put('./index.html', cp)); return res; })
-      .catch(() => caches.match('./index.html')));
+    // いつもサーバーに新しい版があるか確かめる（古い版がしばらく残らないように）
+    e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' })
+      .then(res => { if (res.redirected || !res.ok) return fetch(r); const cp = res.clone(); caches.open(V).then(c => c.put('./index.html', cp)); return res; })
+      .catch(() => fetch(r)).catch(() => caches.match('./index.html')));
     return;
   }
   e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => {

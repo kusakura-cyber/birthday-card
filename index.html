@@ -61,6 +61,15 @@ input{-webkit-user-select:text;user-select:text}
 .btn.danger{color:var(--shu2)}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.txtrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+.txtrow .field{color:var(--ink);font-weight:700;font-size:16px}
+.txtrow input{width:100%;min-height:56px;font:inherit;font-size:22px;font-weight:700;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.agewrap{display:flex;align-items:center;gap:8px}.agewrap b{font-size:22px}
+.txtrow input:focus{outline:none;border-color:var(--shu)}
+.stick{position:sticky;bottom:-22px;margin:0 -20px -22px;padding:10px 20px 22px;background:linear-gradient(rgba(255,255,255,0),#fff 14px)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1.3;padding:4px}
+.seg button[aria-pressed="true"]{border-color:var(--shu);background:var(--shu);color:#fff}
 .row3 .btn{min-height:54px;font-size:17px;padding:6px}
 .frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .fr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;border:3px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:14px;line-height:1.3;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -163,6 +172,12 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
       <div class="pane" id="pEdit" hidden>
         <h2>フレームをえらぶ</h2>
         <div class="frames" id="frames"></div>
+        <h2>年齢と日付</h2>
+        <div class="txtrow">
+          <label class="field">年齢<span class="agewrap"><input id="ageIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="例 90"><b>歳</b></span></label>
+          <label class="field">日付<input id="dateIn" type="date"></label>
+        </div>
+        <p class="hint">入れないとカードには出ません。カードの上の文字も、指で動かせます。</p>
         <h2>顔の位置をあわせる</h2>
         <p class="hint">写真は指で動かせます。2本の指で広げると大きくなります。</p>
         <div class="row3">
@@ -170,11 +185,11 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button class="btn sub" id="zIn" type="button">大きく</button>
           <button class="btn sub" id="zReset" type="button">もとに戻す</button>
         </div>
-        <button class="btn primary big" id="btnMake" type="button">
+        <label class="btn ghost" for="camIn">写真をとりなおす</label>
+        <div class="stick"><button class="btn primary big" id="btnMake" type="button" style="width:100%">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           できあがり
-        </button>
-        <label class="btn ghost" for="camIn">写真をとりなおす</label>
+        </button></div>
       </div>
 
       <div class="pane" id="pDone" hidden>
@@ -218,6 +233,13 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
         <p class="warn" id="memNote" hidden>この画面ではフレームを保存しておけません。とじると消えます。</p>
         <p class="warn" id="homeNote" hidden>ホーム画面に追加してから使うと、フレームが消えにくくなります（右の「ホーム画面に置く」）。</p>
         <ul class="flist" id="frameList"></ul>
+        <h3 style="margin:8px 0 0;font-size:18px">日付の書き方</h3>
+        <div class="seg" id="dateFmt" role="group" aria-label="日付の書き方">
+          <button type="button" data-f="ad">2026年12月3日</button>
+          <button type="button" data-f="wa">令和8年12月3日</button>
+          <button type="button" data-f="md">12月3日</button>
+        </div>
+        <p class="hint">年齢と日付の文字の場所は、カードをつくる画面で文字を指で動かすと、そのフレームの場所として覚えます。</p>
       </section>
       <section>
         <details open>
@@ -369,7 +391,7 @@ const store=(()=>{let dbp=null,mem=false;const M={frames:new Map(),meta:new Map(
     setMeta:(k,v)=>go(()=>{M.meta.set(k,v);},()=>run('meta','readwrite',s=>s.put(v,k)))};})();
 let persistAsked=false;
 function askPersist(){if(persistAsked)return;persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
-const plain=f=>({id:f.id,name:f.name,w:f.w,h:f.h,win:f.win,png:f.png,thumb:f.thumb,created:f.created,sample:!!f.sample});
+const plain=f=>({id:f.id,name:f.name,w:f.w,h:f.h,win:f.win,tp:f.tp||null,png:f.png,thumb:f.thumb,created:f.created,sample:!!f.sample});
 
 /* ---------- frames ---------- */
 function placeholder(x,W){x.fillStyle='#ece3dd';x.fillRect(W.x,W.y,W.w,W.h);const cx=W.x+W.w/2,m=Math.min(W.w,W.h);x.fillStyle='#d8ccc4';x.beginPath();x.arc(cx,W.y+W.h*0.42,m*0.2,0,Math.PI*2);x.fill();x.beginPath();x.ellipse(cx,W.y+W.h*1.0,m*0.4,m*0.32,0,Math.PI,0);x.fill();}
@@ -408,8 +430,34 @@ function layoutCard(){const stage=$('#stage'),card=$('#card');const none=!st.cur
   card.style.width=w+'px';card.style.height=h+'px';if(w!==cssW||h!==cssH){cssW=w;cssH=h;const dpr=Math.min(window.devicePixelRatio||1,3);view.width=Math.round(w*dpr);view.height=Math.round(h*dpr);}draw();}
 function draw(){const f=st.cur,x=vx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,view.width,view.height);if(!f)return;const k=view.width/f.w;x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,f.w,f.h);
   if(st.photo){const {w:pw,h:ph}=dims(st.photo),t=st.t;x.imageSmoothingQuality='high';x.drawImage(st.pprev,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);}else placeholder(x,f.win);
-  if(f.prev){x.globalAlpha=st.drag?0.45:1;x.drawImage(f.prev,0,0,f.w,f.h);x.globalAlpha=1;}}
+  if(f.prev){x.globalAlpha=st.drag?0.45:1;x.drawImage(f.prev,0,0,f.w,f.h);x.globalAlpha=1;}
+  drawText(x,f,st.mode==='edit');}
 new ResizeObserver(layoutCard).observe($('#stage'));
+
+/* ---------- age and date on the card ---------- */
+let dateFmt='ad';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
+const normAge=v=>String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\D/g,'').replace(/^0+/,'').slice(0,3);
+function fmtDate(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return'';const y=+m[1],mo=+m[2],d=+m[3];
+  if(dateFmt==='md')return `${mo}月${d}日`;
+  if(dateFmt==='wa'){const t=y*10000+mo*100+d;const [era,base]=t>=20190501?['令和',2018]:t>=19890108?['平成',1988]:['昭和',1925];const ey=y-base;return `${era}${ey===1?'元':ey}年${mo}月${d}日`;}
+  return `${y}年${mo}月${d}日`;}
+function cardLines(){const a=normAge($('#ageIn').value),d=fmtDate($('#dateIn').value),out=[];if(a)out.push({t:`${a}歳`,k:0.058});if(d)out.push({t:d,k:0.032});return out;}
+function autoTextPos(f){const W=f.win,below=f.h-(W.y+W.h),above=W.y;
+  if(below>=f.h*0.15||below>=above)return{x:W.x+W.w/2,y:Math.min(f.h-f.h*0.08,W.y+W.h+Math.max(f.h*0.09,below*0.28))};
+  return{x:W.x+W.w/2,y:Math.max(f.h*0.08,W.y-Math.max(f.h*0.09,above*0.28))};}
+function textBox(f,x){const lines=cardLines();if(!lines.length)return null;let w=0,h=0;
+  for(const l of lines){l.size=f.h*l.k;x.font=`bold ${l.size}px ${JP}`;l.w=x.measureText(l.t).width;w=Math.max(w,l.w);h+=l.size*1.25;}
+  const p=f.tp||autoTextPos(f);return{lines,w,h,x:Math.min(Math.max(p.x,w/2),f.w-w/2),y:Math.min(Math.max(p.y,h/2),f.h-h/2)};}
+function drawText(x,f,guide){const b=textBox(f,x);if(!b)return;x.save();x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';let y=b.y-b.h/2;
+  for(const l of b.lines){const lh=l.size*1.25;y+=lh/2;x.font=`bold ${l.size}px ${JP}`;x.lineWidth=l.size*0.2;x.strokeStyle='#fff';x.strokeText(l.t,b.x,y);x.fillStyle='#3b2a26';x.fillText(l.t,b.x,y);y+=lh/2;}
+  if(guide){const pd=f.h*0.012;x.setLineDash([f.h*0.012,f.h*0.008]);x.lineWidth=f.h*0.003;x.strokeStyle=tdrag?'#d63f2a':'rgba(214,63,42,.55)';x.strokeRect(b.x-b.w/2-pd,b.y-b.h/2-pd,b.w+pd*2,b.h+pd*2);}
+  x.restore();}
+for(const id of ['ageIn','dateIn'])$('#'+id).addEventListener('input',()=>req());
+$('#ageIn').addEventListener('change',e=>{e.target.value=normAge(e.target.value);req();});
+function setDateFmt(v){dateFmt=['ad','wa','md'].includes(v)?v:'ad';for(const b of document.querySelectorAll('#dateFmt button'))b.setAttribute('aria-pressed',String(b.dataset.f===dateFmt));req();}
+for(const b of document.querySelectorAll('#dateFmt button'))b.onclick=()=>{setDateFmt(b.dataset.f);store.setMeta('datefmt',dateFmt).catch(()=>{});};
+function resetText(){$('#ageIn').value='';$('#dateIn').value=today();}
 
 /* photo position: always covers the window, never leaves a gap */
 function cover(){const W=st.cur.win,{w,h}=dims(st.photo);return Math.max(W.w/w,W.h/h);}
@@ -418,15 +466,20 @@ function clamp(){const W=st.cur.win,{w:pw,h:ph}=dims(st.photo),t=st.t,c=cover();
 function fit(){if(!st.photo||!st.cur)return;const W=st.cur.win;st.t={x:W.x+W.w/2,y:W.y+W.h/2,s:cover()*1.03};clamp();}
 function zoomBy(k,cx,cy){if(!st.photo||!st.cur)return;const t=st.t,W=st.cur.win;if(cx==null){cx=W.x+W.w/2;cy=W.y+W.h/2;}const ns=t.s*k;t.x=cx-(cx-t.x)*ns/t.s;t.y=cy-(cy-t.y)*ns/t.s;t.s=ns;clamp();req();}
 
-const pts=new Map();let g0=null;
+const pts=new Map();let g0=null,tdrag=null;
+const toFrame=e=>{const r=view.getBoundingClientRect(),k=st.cur.w/r.width;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k};};
 const cen=a=>({x:a.reduce((s,p)=>s+p.x,0)/a.length,y:a.reduce((s,p)=>s+p.y,0)/a.length});
 function gStart(){const a=[...pts.values()];if(!a.length){g0=null;return;}g0={t:{...st.t},c:cen(a),d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0};}
-view.addEventListener('pointerdown',e=>{if(st.mode!=='edit'||!st.photo)return;e.preventDefault();try{view.setPointerCapture(e.pointerId);}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});gStart();st.drag=true;req();});
-view.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!g0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()],c=cen(a),r=view.getBoundingClientRect(),k=st.cur.w/r.width;
+view.addEventListener('pointerdown',e=>{if(st.mode!=='edit'||!st.photo)return;e.preventDefault();if(tdrag)return;
+  if(!pts.size){const b=textBox(st.cur,vx),p=toFrame(e),pd=st.cur.h*0.025;if(b&&Math.abs(p.x-b.x)<=b.w/2+pd&&Math.abs(p.y-b.y)<=b.h/2+pd){tdrag={id:e.pointerId,ox:p.x-b.x,oy:p.y-b.y};try{view.setPointerCapture(e.pointerId);}catch(_){}req();return;}}
+  try{view.setPointerCapture(e.pointerId);}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});gStart();st.drag=true;req();});
+view.addEventListener('pointermove',e=>{if(tdrag&&e.pointerId===tdrag.id){const p=toFrame(e),f=st.cur;f.tp={x:Math.min(Math.max(p.x-tdrag.ox,0),f.w),y:Math.min(Math.max(p.y-tdrag.oy,0),f.h)};req();return;}
+  if(!pts.has(e.pointerId)||!g0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()],c=cen(a),r=view.getBoundingClientRect(),k=st.cur.w/r.width;
   let s=g0.t.s;if(a.length>1&&g0.d>0)s=g0.t.s*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g0.d;
   const fx0=(g0.c.x-r.left)*k,fy0=(g0.c.y-r.top)*k,fx1=(c.x-r.left)*k,fy1=(c.y-r.top)*k;
   st.t.x=fx1-(fx0-g0.t.x)*s/g0.t.s;st.t.y=fy1-(fy0-g0.t.y)*s/g0.t.s;st.t.s=s;clamp();req();});
-const gEnd=e=>{if(!pts.delete(e.pointerId))return;gStart();if(!pts.size){st.drag=false;req();}};
+const gEnd=e=>{if(tdrag&&e.pointerId===tdrag.id){tdrag=null;const f=st.cur,b=textBox(f,vx);if(b)f.tp={x:b.x,y:b.y};store.put(plain(f)).catch(()=>{});req();return;}
+  if(!pts.delete(e.pointerId))return;gStart();if(!pts.size){st.drag=false;req();}};
 view.addEventListener('pointerup',gEnd);view.addEventListener('pointercancel',gEnd);
 view.addEventListener('wheel',e=>{if(st.mode!=='edit'||!st.photo)return;e.preventDefault();const r=view.getBoundingClientRect(),k=st.cur.w/r.width;zoomBy(Math.exp(-e.deltaY*0.0015),(e.clientX-r.left)*k,(e.clientY-r.top)*k);},{passive:false});
 
@@ -446,7 +499,7 @@ $('#zIn').onclick=()=>zoomBy(1.15);$('#zOut').onclick=()=>zoomBy(1/1.15);$('#zRe
 async function makeCard(){const f=st.cur;if(!f||!st.photo)return;busy('カードをつくっています');await nextPaint();
   try{const full=await fileImg(f.png);let up=Math.max(1,3000/Math.max(f.w,f.h));if(f.w*f.h*up*up>MAXPX)up=Math.max(1,Math.sqrt(MAXPX/(f.w*f.h)));
     const c=cv(f.w*up,f.h*up),x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(c.width/f.w,0,0,c.height/f.h,0,0);
-    const {w:pw,h:ph}=dims(st.photo),t=st.t;x.drawImage(st.photo,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);x.drawImage(full,0,0,f.w,f.h);drop(full);
+    const {w:pw,h:ph}=dims(st.photo),t=st.t;x.drawImage(st.photo,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);x.drawImage(full,0,0,f.w,f.h);drop(full);drawText(x,f,false);
     const b=await toBlob(c,'image/jpeg',0.95),iw=c.width,ih=c.height;c.width=c.height=1;
     const ps=printSize(f);st.pdf=await makePdf(b,iw,ih,ps);
     $('#sizeNote').textContent=`A4の紙に、横${(ps.cw/10).toFixed(1)}cm × 縦${(ps.ch/10).toFixed(1)}cmで印刷されます。うすい線にそって切って、色紙に貼ってください。`;
@@ -472,7 +525,7 @@ async function makePdf(jpeg,iw,ih,s){const enc=new TextEncoder(),n=v=>v.toFixed(
 const savedCb=how=>{st.saved=true;if(how==='shared')toast('できました。おつかれさまでした');else $('#longpress').hidden=false;};
 $('#btnSave').onclick=()=>{if(!st.pdf)return;shareFile(new File([st.pdf],`誕生日カード_${stamp()}.pdf`,{type:'application/pdf'}),savedCb);};
 $('#btnSaveImg').onclick=()=>{if(!st.result)return;shareFile(new File([st.result],`誕生日カード_${stamp()}.jpg`,{type:'image/jpeg'}),savedCb);};
-$('#btnNext').onclick=async()=>{if(!st.saved&&!(await ask('まだ保存していないようです。このカードを消して、つぎの人のカードをつくりますか？','消して、つぎへ')))return;clearPhoto();setMode('start');};
+$('#btnNext').onclick=async()=>{if(!st.saved&&!(await ask('まだ保存していないようです。このカードを消して、つぎの人のカードをつくりますか？','消して、つぎへ')))return;clearPhoto();resetText();setMode('start');};
 $('#btnBack').onclick=()=>setMode('edit');
 
 /* ---------- frame management ---------- */
@@ -585,13 +638,13 @@ $('#setupSave').onclick=async()=>{busy('保存しています');await nextPaint(
 
 /* ---------- backup ---------- */
 $('#btnExport').onclick=async()=>{if(!st.frames.length){toast('フレームがありません');return;}busy('まとめています');await nextPaint();
-  try{const out={app:'bdcard',v:1,frames:[]};for(const f of st.frames)out.frames.push({name:f.name,w:f.w,h:f.h,win:f.win,sample:!!f.sample,png:await blobToDataURL(f.png),thumb:await blobToDataURL(f.thumb)});
+  try{const out={app:'bdcard',v:1,frames:[]};for(const f of st.frames)out.frames.push({name:f.name,w:f.w,h:f.h,win:f.win,tp:f.tp||null,sample:!!f.sample,png:await blobToDataURL(f.png),thumb:await blobToDataURL(f.thumb)});
     const file=new File([JSON.stringify(out)],`誕生日フレーム_バックアップ_${stamp()}.json`,{type:'application/json'});busy(false);
     modal(`フレーム${out.frames.length}こを1つのファイルにまとめました。保存先は「"ファイル"に保存」→ PCのフォルダがおすすめです。`,'保存する','とじる',()=>shareFile(file));}
   catch(e){console.error(e);busy(false);toast('まとめられませんでした');}};
 $('#impIn').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;busy('読みこんでいます');await nextPaint();
   try{const data=JSON.parse(await file.text());if(!data||data.app!=='bdcard'||!Array.isArray(data.frames))throw new Error('format');let n=0;
-    for(const r of data.frames){const rec={id:uid(),name:String(r.name||'フレーム').slice(0,30),w:+r.w,h:+r.h,win:{x:+r.win.x,y:+r.win.y,w:+r.win.w,h:+r.win.h},png:dataURLToBlob(r.png),thumb:dataURLToBlob(r.thumb),created:Date.now()+n,sample:!!r.sample};
+    for(const r of data.frames){const rec={id:uid(),name:String(r.name||'フレーム').slice(0,30),w:+r.w,h:+r.h,win:{x:+r.win.x,y:+r.win.y,w:+r.win.w,h:+r.win.h},tp:r.tp&&isFinite(r.tp.x)&&isFinite(r.tp.y)?{x:+r.tp.x,y:+r.tp.y}:null,png:dataURLToBlob(r.png),thumb:dataURLToBlob(r.thumb),created:Date.now()+n,sample:!!r.sample};
       await store.put(rec);st.frames.push(await hydrate(rec));n++;}
     if(!st.cur&&st.frames[0])await selectFrame(st.frames[0]);renderAdmin();renderFrames();setMode(st.mode);askPersist();toast(`フレームを${n}こ読みこみました`);}
   catch(err){console.error(err);toast('このファイルは読みこめませんでした');}finally{busy(false);}});
@@ -628,6 +681,7 @@ async function seed(){if(await store.meta('seeded'))return;let n=0;
   recs.sort((a,b)=>a.created-b.created);st.frames=await Promise.all(recs.map(hydrate));
   let id=null;try{id=localStorage.getItem('bd.cur');}catch(e){}
   const f=st.frames.find(x=>x.id===id)||st.frames[0];if(f)await selectFrame(f);
+  try{setDateFmt(await store.meta('datefmt'));}catch(e){setDateFmt('ad');}resetText();
   renderFrames();setMode('start');busy(false);})();
 }
 </script>

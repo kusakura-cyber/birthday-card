@@ -214,7 +214,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           できあがり
         </button>
         <p class="hint">日付は、はじめは今日になっています。入れなかったものは、カードに出ません。</p>
-        <p class="hint">年齢と日付は、それぞれ指で動かせます。</p>
+        <p class="hint">年齢と日付は、それぞれ指で動かせます。文字のあたりを2本の指で広げると大きく、つまむと小さくなります。</p>
         <button class="btn sub" id="btnToEdit" type="button">2にもどる</button>
       </div>
 
@@ -279,7 +279,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-p="a3">A3</button>
         </div>
         <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
-        <p class="hint" id="appVer">アプリの版：12月3日 その11</p>
+        <p class="hint" id="appVer">アプリの版：12月3日 その12</p>
       </section>
       <section>
         <details open>
@@ -522,7 +522,7 @@ function layoutCard(){const stage=$('#stage'),card=$('#card');const none=!st.cur
 function draw(){const f=st.cur,x=vx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,view.width,view.height);if(!f)return;const k=view.width/f.w;x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,f.w,f.h);
   if(st.photo&&st.mode!=='start'){const {w:pw,h:ph}=dims(st.photo),t=st.t;x.imageSmoothingQuality='high';x.drawImage(st.pprev,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);}else placeholder(x,f.win);
   if(f.prev){x.globalAlpha=st.drag?0.45:1;x.drawImage(f.prev,0,0,f.w,f.h);x.globalAlpha=1;}
-  drawText(x,f,{guide:st.mode==='text',active:tdrag&&tdrag.key});}
+  drawText(x,f,{guide:st.mode==='text',active:tpinch?tpinch.key:tdrag&&tdrag.key});}
 new ResizeObserver(layoutCard).observe($('#stage'));
 
 /* ---------- age and date on the card ---------- */
@@ -596,25 +596,39 @@ function fit(){if(!st.photo||!st.cur)return;const W=st.cur.win;st.t={x:W.x+W.w/2
 function zoomBy(k,cx,cy){if(!st.photo||!st.cur)return;const t=st.t,W=st.cur.win;if(cx==null){cx=W.x+W.w/2;cy=W.y+W.h/2;}const ns=t.s*k;t.x=cx-(cx-t.x)*ns/t.s;t.y=cy-(cy-t.y)*ns/t.s;t.s=ns;clamp();req();}
 
 const pts=new Map();let g0=null,tdrag=null;
+/* step 3: one finger moves the age or the date (whichever is nearer), two fingers pinch it bigger or smaller */
+const tpts=new Map();let tpinch=null,wheelT=0;
+const nearestItem=p=>{let b=null,bd=Infinity;for(const c of textBoxes(st.cur,vx)){const d=boxDist(c,p);if(d<bd){bd=d;b=c;}}return b;};
+const clampSz=v=>Math.min(3,Math.max(0.4,v));
+function textDone(k){const f=st.cur,b=itemBox(f,k,vx);if(b){f.tx[k].x=b.x;f.tx[k].y=b.y;}store.put(plain(f)).catch(()=>{});}
+function resetTextGesture(){tpts.clear();tpinch=null;tdrag=null;}
 const toFrame=e=>{const r=view.getBoundingClientRect(),k=st.cur.w/r.width;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k};};
 const cen=a=>({x:a.reduce((s,p)=>s+p.x,0)/a.length,y:a.reduce((s,p)=>s+p.y,0)/a.length});
 function gStart(){const a=[...pts.values()];if(!a.length){g0=null;return;}g0={t:{...st.t},c:cen(a),d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0};}
 view.addEventListener('pointerdown',e=>{if(!st.photo||!st.cur)return;
-  if(st.mode==='text'){e.preventDefault();if(tdrag)return;const p=toFrame(e);let b=null,bd=Infinity;for(const c of textBoxes(st.cur,vx)){const d=boxDist(c,p);if(d<bd){bd=d;b=c;}}if(!b)return;tdrag={id:e.pointerId,key:b.key,ox:p.x-b.x,oy:p.y-b.y};try{view.setPointerCapture(e.pointerId);}catch(_){}req();return;}
+  if(st.mode==='text'){e.preventDefault();if(tpts.size>=2)return;const p=toFrame(e);tpts.set(e.pointerId,p);try{view.setPointerCapture(e.pointerId);}catch(_){}
+    if(tpts.size===2){const [a,c]=[...tpts.values()],b=nearestItem({x:(a.x+c.x)/2,y:(a.y+c.y)/2});if(tdrag&&b&&tdrag.key!==b.key)textDone(tdrag.key);tdrag=null;
+      if(b)tpinch={key:b.key,d0:Math.max(1,Math.hypot(a.x-c.x,a.y-c.y)),sz0:st.cur.tx[b.key].sz};req();return;}
+    const b=nearestItem(p);if(!b)return;tdrag={id:e.pointerId,key:b.key,ox:p.x-b.x,oy:p.y-b.y};req();return;}
   if(st.mode!=='edit')return;e.preventDefault();
   try{view.setPointerCapture(e.pointerId);}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});gStart();st.drag=true;req();});
-view.addEventListener('pointermove',e=>{if(tdrag&&e.pointerId===tdrag.id){const p=toFrame(e),f=st.cur,it=f.tx[tdrag.key];it.x=Math.min(Math.max(p.x-tdrag.ox,0),f.w);it.y=Math.min(Math.max(p.y-tdrag.oy,0),f.h);req();return;}
+view.addEventListener('pointermove',e=>{if(tpts.has(e.pointerId)){const p=toFrame(e),f=st.cur;tpts.set(e.pointerId,p);
+    if(tpinch&&tpts.size>=2){const [a,c]=[...tpts.values()];f.tx[tpinch.key].sz=clampSz(tpinch.sz0*Math.hypot(a.x-c.x,a.y-c.y)/tpinch.d0);req();return;}
+    if(tdrag&&e.pointerId===tdrag.id){const it=f.tx[tdrag.key];it.x=Math.min(Math.max(p.x-tdrag.ox,0),f.w);it.y=Math.min(Math.max(p.y-tdrag.oy,0),f.h);req();}return;}
   if(!pts.has(e.pointerId)||!g0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()],c=cen(a),r=view.getBoundingClientRect(),k=st.cur.w/r.width;
   let s=g0.t.s;if(a.length>1&&g0.d>0)s=g0.t.s*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g0.d;
   const fx0=(g0.c.x-r.left)*k,fy0=(g0.c.y-r.top)*k,fx1=(c.x-r.left)*k,fy1=(c.y-r.top)*k;
   st.t.x=fx1-(fx0-g0.t.x)*s/g0.t.s;st.t.y=fy1-(fy0-g0.t.y)*s/g0.t.s;st.t.s=s;clamp();req();});
-const gEnd=e=>{if(tdrag&&e.pointerId===tdrag.id){const f=st.cur,k=tdrag.key,b=itemBox(f,k,vx);tdrag=null;if(b){f.tx[k].x=b.x;f.tx[k].y=b.y;}store.put(plain(f)).catch(()=>{});req();return;}
+const gEnd=e=>{if(tpts.delete(e.pointerId)){
+    if(tpinch){if(tpts.size<2){const k=tpinch.key;tpinch=null;tdrag=null;textDone(k);req();}return;}  /* the finger left after a pinch does not drag */
+    if(tdrag&&e.pointerId===tdrag.id){const k=tdrag.key;tdrag=null;textDone(k);req();}return;}
   if(!pts.delete(e.pointerId))return;gStart();if(!pts.size){st.drag=false;req();}};
 view.addEventListener('pointerup',gEnd);view.addEventListener('pointercancel',gEnd);
-view.addEventListener('wheel',e=>{if(st.mode!=='edit'||!st.photo)return;e.preventDefault();const r=view.getBoundingClientRect(),k=st.cur.w/r.width;zoomBy(Math.exp(-e.deltaY*0.0015),(e.clientX-r.left)*k,(e.clientY-r.top)*k);},{passive:false});
+view.addEventListener('wheel',e=>{if(st.mode==='text'&&st.cur){e.preventDefault();const b=nearestItem(toFrame(e));if(!b)return;const it=st.cur.tx[b.key];it.sz=clampSz(it.sz*Math.exp(-e.deltaY*0.0015));req();clearTimeout(wheelT);wheelT=setTimeout(()=>textDone(b.key),400);return;}
+  if(st.mode!=='edit'||!st.photo)return;e.preventDefault();const r=view.getBoundingClientRect(),k=st.cur.w/r.width;zoomBy(Math.exp(-e.deltaY*0.0015),(e.clientX-r.left)*k,(e.clientY-r.top)*k);},{passive:false});
 
 /* ---------- steps ---------- */
-function setMode(m){st.mode=m;const none=!st.frames.length;
+function setMode(m){st.mode=m;resetTextGesture();const none=!st.frames.length;
   $('#pStart').hidden=none||m!=='start';$('#pEdit').hidden=none||m!=='edit';$('#pText').hidden=none||m!=='text';$('#pDone').hidden=none||m!=='done';$('#noFrames').hidden=!none;
   for(const li of document.querySelectorAll('#steps li')){if(li.dataset.m===m)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');}
   const done=m==='done';view.hidden=done;$('#resultImg').hidden=!done;view.style.cursor=m==='edit'?'grab':m==='text'?'move':'default';

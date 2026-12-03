@@ -208,13 +208,13 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <label class="field">年齢<span class="agewrap"><input id="ageIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="例 90"><b>歳</b></span></label>
           <label class="field">日付<input id="dateIn" type="date"></label>
         </div>
+        <button class="btn primary big" id="btnMake" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          できあがり
+        </button>
         <p class="hint">日付は、はじめは今日になっています。入れなかったものは、カードに出ません。</p>
         <p class="hint">年齢と日付は、それぞれ指で動かせます。</p>
         <button class="btn sub" id="btnToEdit" type="button">2にもどる</button>
-        <div class="stick"><button class="btn primary big" id="btnMake" type="button" style="width:100%">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-          できあがり
-        </button></div>
       </div>
 
       <div class="pane" id="pDone" hidden>
@@ -526,7 +526,7 @@ function plateColor(f,b){const pl=f.tx[b.key].plate;if(pl.color!=='auto')return 
 function autoTextPos(f){const W=f.win,below=f.h-(W.y+W.h),above=W.y;
   if(below>=f.h*0.15||below>=above)return{x:W.x+W.w/2,y:Math.min(f.h-f.h*0.08,W.y+W.h+Math.max(f.h*0.09,below*0.28))};
   return{x:W.x+W.w/2,y:Math.max(f.h*0.08,W.y-Math.max(f.h*0.09,above*0.28))};}
-function autoItemPos(f,k){const c=autoTextPos(f),aL=f.h*TK.age*f.tx.age.sz*1.25,dL=f.h*TK.date*f.tx.date.sz*1.25,h=aL+dL;return k==='age'?{x:c.x,y:c.y-h/2+aL/2}:{x:c.x,y:c.y+h/2-dL/2};}
+function autoItemPos(f,k){const c=autoTextPos(f),aL=f.h*TK.age*f.tx.age.sz*1.25,dL=f.h*TK.date*f.tx.date.sz*1.25,g=f.h*0.025,h=aL+dL+g;return k==='age'?{x:c.x,y:c.y-h/2+aL/2}:{x:c.x,y:c.y+h/2-dL/2};}
 function itemBox(f,k,x,sample){const it=f.tx[k],t=itemText(k,sample),pl=it.plate;if(!t&&!pl)return null;const size=f.h*TK[k]*it.sz;x.font=`bold ${size}px ${JP}`;
   const w=t?x.measureText(t).width:0,lh=t?size*1.25:0;let bw=w,bh=lh;if(pl){const pd=t?size*0.25:0;bw=Math.max(pl.w,w+pd*2);bh=Math.max(pl.h,lh+pd);}
   const p=it.x!=null?it:autoItemPos(f,k);return{key:k,t,size,w,bw,bh,x:Math.min(Math.max(p.x,bw/2),f.w-bw/2),y:Math.min(Math.max(p.y,bh/2),f.h-bh/2)};}
@@ -545,6 +545,8 @@ function drawText(x,f,o={}){const bs=textBoxes(f,x,o.sample);x.save();x.textAlig
 for(const id of ['ageIn','dateIn'])$('#'+id).addEventListener('input',()=>req());
 $('#ageIn').addEventListener('change',e=>{e.target.value=normAge(e.target.value);req();});
 $('#ageIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
+/* tapping anywhere outside a text box closes the iPad keyboard, so nothing stays hidden under it */
+document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'&&a.type==='text'&&!(e.target.closest&&e.target.closest('input')))a.blur();},true);
 function setDateFmt(v){dateFmt=['ad','wa','md'].includes(v)?v:'ad';for(const b of document.querySelectorAll('#dateFmt button'))b.setAttribute('aria-pressed',String(b.dataset.f===dateFmt));req();}
 for(const b of document.querySelectorAll('#dateFmt button'))b.onclick=()=>{setDateFmt(b.dataset.f);store.setMeta('datefmt',dateFmt).catch(()=>{});};
 function resetText(){$('#ageIn').value='';$('#dateIn').value=today();}

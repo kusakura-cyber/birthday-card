@@ -66,6 +66,9 @@ input{-webkit-user-select:text;user-select:text}
 .txtrow input{width:100%;min-height:56px;font:inherit;font-size:22px;font-weight:700;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .agewrap{display:flex;align-items:center;gap:8px}.agewrap b{font-size:22px}
 .txtrow input:focus{outline:none;border-color:var(--shu)}
+.field.msgfield{color:var(--ink);font-weight:700;font-size:16px}
+.msgfield textarea{width:100%;min-height:84px;resize:none;font:inherit;font-size:20px;font-weight:700;line-height:1.4;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.msgfield textarea:focus{outline:none;border-color:var(--shu)}
 .txtrow.shiki{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .stick{position:sticky;bottom:-22px;margin:0 -20px -22px;padding:10px 20px 22px;background:linear-gradient(rgba(255,255,255,0),#fff 14px)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -165,7 +168,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
       <ol class="steps" id="steps">
         <li data-m="start"><b>1</b>写真をとる</li>
         <li data-m="edit"><b>2</b>フレーム</li>
-        <li data-m="text"><b>3</b>年齢と日付</li>
+        <li data-m="text"><b>3</b>文字を入れる</li>
         <li data-m="done"><b>4</b>保存する</li>
       </ol>
 
@@ -198,23 +201,24 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <label class="btn sub" for="camIn">写真をとりなおす</label>
         </div>
         <div class="stick"><button class="btn primary big" id="btnToText" type="button" style="width:100%">
-          つぎへ（年齢と日付）
+          つぎへ（年齢・日付・コメント）
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button></div>
       </div>
 
       <div class="pane" id="pText" hidden>
-        <h2>年齢と日付を入れる</h2>
+        <h2>年齢・日付・コメントを入れる</h2>
         <div class="txtrow">
           <label class="field">年齢<span class="agewrap"><input id="ageIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="例 90"><b>歳</b></span></label>
           <label class="field">日付<input id="dateIn" type="date"></label>
         </div>
+        <label class="field msgfield">コメント<textarea id="msgIn" rows="2" maxlength="60" autocomplete="off" placeholder="例 いつも笑顔をありがとう"></textarea></label>
         <button class="btn primary big" id="btnMake" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           できあがり
         </button>
-        <p class="hint">日付は、はじめは今日になっています。入れなかったものは、カードに出ません。</p>
-        <p class="hint">年齢と日付は、それぞれ指で動かせます。文字のあたりを2本の指で広げると大きく、つまむと小さくなります。</p>
+        <p class="hint">日付は、はじめは今日になっています。入れなかったものは、カードに出ません。コメントは、改行すると行をかえられます。</p>
+        <p class="hint">年齢・日付・コメントは、それぞれ指で動かせます。文字のあたりを2本の指で広げると大きく、つまむと小さくなります。</p>
         <button class="btn sub" id="btnToEdit" type="button">2にもどる</button>
       </div>
 
@@ -265,7 +269,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-f="wa">令和8年12月3日</button>
           <button type="button" data-f="md">12月3日</button>
         </div>
-        <p class="hint">年齢と日付の文字は、フレームごとに「文字の設定」で場所・大きさ・色、無地の板を、それぞれ別に決められます。カードをつくる画面で文字を指で動かしても、その場所を覚えます。</p>
+        <p class="hint">年齢・日付・コメントの文字は、フレームごとに「文字の設定」で場所・大きさ・色、無地の板を、それぞれ別に決められます。カードをつくる画面で文字を指で動かしても、その場所を覚えます。</p>
         <h3 style="margin:8px 0 0;font-size:18px">色紙の大きさ</h3>
         <div class="txtrow shiki">
           <label class="field">横<span class="agewrap"><input id="shikiW" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"><b>cm</b></span></label>
@@ -279,7 +283,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-p="a3">A3</button>
         </div>
         <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
-        <p class="hint" id="appVer">アプリの版：12月3日 その13</p>
+        <p class="hint" id="appVer">アプリの版：12月4日 その14</p>
       </section>
       <section>
         <details open>
@@ -374,9 +378,9 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
   <div class="setup-grid">
     <div class="setup-area" id="tsArea"><canvas id="tsView" aria-label="文字の見本"></canvas></div>
     <div class="setup-side">
-      <p class="lead">年齢と日付は、それぞれ指で動かせます。さわった方の文字を、下で設定できます。板をつけたときは、角の○を引っぱると板の大きさが変わります。</p>
+      <p class="lead">年齢・日付・コメントは、それぞれ指で動かせます。さわった方の文字を、下で設定できます。板をつけたときは、角の○を引っぱると板の大きさが変わります。</p>
       <h3 class="sh">設定する文字</h3>
-      <div class="seg two" id="tsWhich"><button type="button" data-v="age">年齢</button><button type="button" data-v="date">日付</button></div>
+      <div class="seg" id="tsWhich"><button type="button" data-v="age">年齢</button><button type="button" data-v="date">日付</button><button type="button" data-v="msg">コメント</button></div>
       <h3 class="sh"><span class="who">年齢</span>の背景</h3>
       <div class="seg two" id="tsPlate"><button type="button" data-v="none">なし</button><button type="button" data-v="plate">無地の板をつける</button></div>
       <div id="tsPlateOpts" style="display:flex;flex-direction:column;gap:14px">
@@ -534,8 +538,10 @@ function fmtDate(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return
   if(dateFmt==='md')return `${mo}月${d}日`;
   if(dateFmt==='wa'){const t=y*10000+mo*100+d;const [era,base]=t>=20190501?['令和',2018]:t>=19890108?['平成',1988]:['昭和',1925];const ey=y-base;return `${era}${ey===1?'元':ey}年${mo}月${d}日`;}
   return `${y}年${mo}月${d}日`;}
-const KEYS=['age','date'],TK={age:0.058,date:0.032},TNAME={age:'年齢',date:'日付'};
-function itemText(k,sample){if(k==='age'){const a=normAge($('#ageIn').value)||(sample?'90':'');return a?`${a}歳`:'';}return fmtDate($('#dateIn').value)||(sample?fmtDate(today()):'');}
+const KEYS=['age','date','msg'],TK={age:0.058,date:0.032,msg:0.04},TNAME={age:'年齢',date:'日付',msg:'コメント'};
+/* the comment: blank lines and spaces at the ends dropped, at most 4 lines */
+const msgText=()=>$('#msgIn').value.replace(/\r/g,'').split('\n').map(l=>l.trim()).join('\n').replace(/^\n+|\n+$/g,'').replace(/\n{2,}/g,'\n').split('\n').slice(0,4).join('\n');
+function itemText(k,sample){if(k==='msg')return msgText()||(sample?'おめでとうございます':'');if(k==='age'){const a=normAge($('#ageIn').value)||(sample?'90':'');return a?`${a}歳`:'';}return fmtDate($('#dateIn').value)||(sample?fmtDate(today()):'');}
 const TCOLS=['#3b2a26','#111111','#c4384f','#ffffff'],PCOLS=['#ffffff','#fff6e5','#fde3ea','#e3f1fb','#e6f4ec'];
 const isHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 function cleanPlate(p){if(!p||!(+p.w>0)||!(+p.h>0))return null;return{w:+p.w,h:+p.h,color:p.color==='auto'||isHex(p.color)?p.color:'auto',border:p.border?1:0};}
@@ -543,8 +549,8 @@ const num=v=>typeof v==='number'&&isFinite(v);
 function cleanItem(it){it=it&&typeof it==='object'?it:{};const has=num(it.x)&&num(it.y);return{x:has?it.x:null,y:has?it.y:null,sz:num(it.sz)?Math.min(3,Math.max(0.4,it.sz)):1,col:isHex(it.col)?it.col:null,plate:cleanPlate(it.plate)};}
 /* age and date each have a place, size, colour and plate. Frames saved before they moved separately kept one block
    (tp, plate, tsz, tcol): split that block into two items so the card looks the same and the same area stays covered */
-function txFrom(r){if(r.tx&&typeof r.tx==='object')return{age:cleanItem(r.tx.age),date:cleanItem(r.tx.date)};
-  const sz=num(r.tsz)?Math.min(3,Math.max(0.4,r.tsz)):1,col=isHex(r.tcol)?r.tcol:null,mk=()=>({x:null,y:null,sz,col,plate:null}),tx={age:mk(),date:mk()};
+function txFrom(r){if(r.tx&&typeof r.tx==='object')return{age:cleanItem(r.tx.age),date:cleanItem(r.tx.date),msg:cleanItem(r.tx.msg)};
+  const sz=num(r.tsz)?Math.min(3,Math.max(0.4,r.tsz)):1,col=isHex(r.tcol)?r.tcol:null,mk=()=>({x:null,y:null,sz,col,plate:null}),tx={age:mk(),date:mk(),msg:cleanItem(null)};
   const tp=r.tp&&num(r.tp.x)&&num(r.tp.y)?r.tp:null,pl=cleanPlate(r.plate);if((!tp&&!pl)||!num(r.h)||!r.win)return tx;
   const H=r.h,aL=H*TK.age*sz*1.25,dL=H*TK.date*sz*1.25,h=aL+dL,c=tp||autoTextPos(r);tx.age.x=tx.date.x=c.x;
   if(!pl){tx.age.y=c.y-h/2+aL/2;tx.date.y=c.y+h/2-dL/2;return tx;}
@@ -565,9 +571,18 @@ function autoTextPos(f){const W=f.win,below=f.h-(W.y+W.h),above=W.y;
   if(below>=f.h*0.15||below>=above)return{x:W.x+W.w/2,y:Math.min(f.h-f.h*0.08,W.y+W.h+Math.max(f.h*0.09,below*0.28))};
   return{x:W.x+W.w/2,y:Math.max(f.h*0.08,W.y-Math.max(f.h*0.09,above*0.28))};}
 function autoItemPos(f,k){const c=autoTextPos(f),aL=f.h*TK.age*f.tx.age.sz*1.25,dL=f.h*TK.date*f.tx.date.sz*1.25,g=f.h*0.025,h=aL+dL+g;return k==='age'?{x:c.x,y:c.y-h/2+aL/2}:{x:c.x,y:c.y+h/2-dL/2};}
+/* the comment goes next to the age and date, on the side away from the photo (under the date, or over the age), and stays inside the card */
+function autoMsgPos(f,x,bh){const W=f.win,g=f.h*0.03,m=f.h*0.03,bs=['age','date'].map(k=>itemBox(f,k,x,true)).filter(Boolean);
+  const top=Math.min(...bs.map(b=>b.y-b.bh/2)),bot=Math.max(...bs.map(b=>b.y+b.bh/2)),cx=bs[bs.length-1].x;
+  if((top+bot)/2>W.y+W.h/2)return{x:cx,y:Math.max(bh/2,Math.min(bot+g+bh/2,f.h-m-bh/2))};
+  return{x:cx,y:Math.min(f.h-bh/2,Math.max(top-g-bh/2,m+bh/2))};}
+/* break a line that is wider than the card, letter by letter; 、。 and closing brackets stay at the end of the line */
+function wrapLines(x,t,maxW){const out=[];for(const par of t.split('\n')){if(x.measureText(par).width<=maxW){out.push(par);continue;}let cur='';
+    for(const ch of Array.from(par)){if(cur&&x.measureText(cur+ch).width>maxW&&!'、。，．,.!?！？」』）)ー〜…'.includes(ch)){out.push(cur);cur=ch===' '||ch==='　'?'':ch;}else cur+=ch;}if(cur)out.push(cur);}
+  return out;}
 function itemBox(f,k,x,sample){const it=f.tx[k],t=itemText(k,sample),pl=it.plate;if(!t&&!pl)return null;const size=f.h*TK[k]*it.sz;x.font=`bold ${size}px ${JP}`;
-  const w=t?x.measureText(t).width:0,lh=t?size*1.25:0;let bw=w,bh=lh;if(pl){const pd=t?size*0.25:0;bw=Math.max(pl.w,w+pd*2);bh=Math.max(pl.h,lh+pd);}
-  const p=it.x!=null?it:autoItemPos(f,k);return{key:k,t,size,w,bw,bh,x:Math.min(Math.max(p.x,bw/2),f.w-bw/2),y:Math.min(Math.max(p.y,bh/2),f.h-bh/2)};}
+  const lines=t?(k==='msg'?wrapLines(x,t,f.w*0.84):[t]):[],w=lines.reduce((m,l)=>Math.max(m,x.measureText(l).width),0),lh=lines.length*size*1.25;let bw=w,bh=lh;if(pl){const pd=t?size*0.25:0;bw=Math.max(pl.w,w+pd*2);bh=Math.max(pl.h,lh+pd);}
+  const p=it.x!=null?it:k==='msg'?autoMsgPos(f,x,bh):autoItemPos(f,k);return{key:k,t,lines,size,w,lh,bw,bh,x:Math.min(Math.max(p.x,bw/2),f.w-bw/2),y:Math.min(Math.max(p.y,bh/2),f.h-bh/2)};}
 const textBoxes=(f,x,sample)=>KEYS.map(k=>itemBox(f,k,x,sample)).filter(Boolean);
 const boxCorners=b=>[[b.x-b.bw/2,b.y-b.bh/2],[b.x+b.bw/2,b.y-b.bh/2],[b.x-b.bw/2,b.y+b.bh/2],[b.x+b.bw/2,b.y+b.bh/2]];
 const inBox=(b,p,pd=0)=>Math.abs(p.x-b.x)<=b.bw/2+pd&&Math.abs(p.y-b.y)<=b.bh/2+pd;
@@ -575,19 +590,19 @@ const boxDist=(b,p)=>Math.hypot(Math.max(0,Math.abs(p.x-b.x)-b.bw/2),Math.max(0,
 /* o: guide (dashed outlines), active (the item drawn as picked), sample (placeholder text), handles (plate corners of the active item) */
 function drawText(x,f,o={}){const bs=textBoxes(f,x,o.sample);x.save();x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
   for(const b of bs){const pl=f.tx[b.key].plate;if(!pl)continue;x.fillStyle=plateColor(f,b);rr(x,b.x-b.bw/2,b.y-b.bh/2,b.bw,b.bh,Math.min(b.bw,b.bh)*0.12);x.fill();if(pl.border){x.lineWidth=f.h*0.004;x.strokeStyle='rgba(59,42,38,.55)';x.stroke();}}
-  for(const b of bs){if(!b.t)continue;const it=f.tx[b.key],col=isHex(it.col)?it.col:TCOLS[0];x.font=`bold ${b.size}px ${JP}`;
-    if(!it.plate){x.lineWidth=b.size*0.2;x.strokeStyle=isLight(col)?'#3b2a26':'#fff';x.strokeText(b.t,b.x,b.y);}x.fillStyle=col;x.fillText(b.t,b.x,b.y);}
+  for(const b of bs){if(!b.t)continue;const it=f.tx[b.key],col=isHex(it.col)?it.col:TCOLS[0],L=b.size*1.25,y0=b.y-(b.lines.length-1)*L/2;x.font=`bold ${b.size}px ${JP}`;
+    if(!it.plate){x.lineWidth=b.size*0.2;x.strokeStyle=isLight(col)?'#3b2a26':'#fff';b.lines.forEach((l,i)=>x.strokeText(l,b.x,y0+i*L));}x.fillStyle=col;b.lines.forEach((l,i)=>x.fillText(l,b.x,y0+i*L));}
   if(o.guide)for(const b of bs){const on=o.active===b.key,pd=f.h*0.012;x.setLineDash([f.h*0.012,f.h*0.008]);x.lineWidth=f.h*(on?0.004:0.003);x.strokeStyle=on?'#d63f2a':'rgba(214,63,42,.5)';x.strokeRect(b.x-b.bw/2-pd,b.y-b.bh/2-pd,b.bw+pd*2,b.bh+pd*2);
     if(o.handles&&on&&f.tx[b.key].plate){x.setLineDash([]);for(const [hx,hy] of boxCorners(b)){x.beginPath();x.arc(hx,hy,f.h*0.013,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.lineWidth=f.h*0.004;x.strokeStyle='#d63f2a';x.stroke();}}}
   x.restore();return bs;}
-for(const id of ['ageIn','dateIn'])$('#'+id).addEventListener('input',()=>req());
+for(const id of ['ageIn','dateIn','msgIn'])$('#'+id).addEventListener('input',()=>req());
 $('#ageIn').addEventListener('change',e=>{e.target.value=normAge(e.target.value);req();});
 $('#ageIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
 /* tapping anywhere outside a text box closes the iPad keyboard, so nothing stays hidden under it */
-document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'&&a.type==='text'&&!(e.target.closest&&e.target.closest('input')))a.blur();},true);
+document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&a.type==='text')&&!(e.target.closest&&e.target.closest('input,textarea')))a.blur();},true);
 function setDateFmt(v){dateFmt=['ad','wa','md'].includes(v)?v:'ad';for(const b of document.querySelectorAll('#dateFmt button'))b.setAttribute('aria-pressed',String(b.dataset.f===dateFmt));req();}
 for(const b of document.querySelectorAll('#dateFmt button'))b.onclick=()=>{setDateFmt(b.dataset.f);store.setMeta('datefmt',dateFmt).catch(()=>{});};
-function resetText(){$('#ageIn').value='';$('#dateIn').value=today();}
+function resetText(){$('#ageIn').value='';$('#msgIn').value='';$('#dateIn').value=today();}
 
 /* photo position: always covers the window, never leaves a gap */
 function cover(){const W=st.cur.win,{w,h}=dims(st.photo);return Math.max(W.w/w,W.h/h);}
@@ -597,9 +612,10 @@ function fit(){if(!st.photo||!st.cur)return;const W=st.cur.win;st.t={x:W.x+W.w/2
 function zoomBy(k,cx,cy){if(!st.photo||!st.cur)return;const t=st.t,W=st.cur.win;if(cx==null){cx=W.x+W.w/2;cy=W.y+W.h/2;}const ns=t.s*k;t.x=cx-(cx-t.x)*ns/t.s;t.y=cy-(cy-t.y)*ns/t.s;t.s=ns;clamp();req();}
 
 const pts=new Map();let g0=null,tdrag=null;
-/* step 3: one finger moves the age or the date (whichever is nearer), two fingers pinch it bigger or smaller */
+/* step 3: one finger moves the age, the date or the comment (whichever is nearer), two fingers pinch it bigger or smaller */
 const tpts=new Map();let tpinch=null,wheelT=0;
-const nearestItem=p=>{let b=null,bd=Infinity;for(const c of textBoxes(st.cur,vx)){const d=boxDist(c,p);if(d<bd){bd=d;b=c;}}return b;};
+/* when the finger is on two items that overlap, the one whose middle is nearer wins */
+const nearestItem=p=>{let b=null,bd=Infinity,bc=Infinity;for(const c of textBoxes(st.cur,vx)){const d=boxDist(c,p),dc=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd||d===bd&&dc<bc){bd=d;bc=dc;b=c;}}return b;};
 const clampSz=v=>Math.min(3,Math.max(0.4,v));
 function textDone(k){const f=st.cur,b=itemBox(f,k,vx);if(b){f.tx[k].x=b.x;f.tx[k].y=b.y;}store.put(plain(f)).catch(()=>{});}
 function resetTextGesture(){tpts.clear();tpinch=null;tdrag=null;}
@@ -853,7 +869,7 @@ tsv.addEventListener('pointermove',e=>{if(!tg||!D)return;const p=toD(e),it=tsIt(
 const tgEnd=()=>{if(!tg)return;tg=null;const it=tsIt(),b=itemBox(D,D.sel,tsx,true);if(b){it.x=b.x;it.y=b.y;if(it.plate){it.plate.w=b.bw;it.plate.h=b.bh;}}tsReq();};
 tsv.addEventListener('pointerup',tgEnd);tsv.addEventListener('pointercancel',tgEnd);
 for(const b of document.querySelectorAll('#tsWhich button'))b.onclick=()=>{D.sel=b.dataset.v;syncTs();tsReq();};
-for(const b of document.querySelectorAll('#tsPlate button'))b.onclick=()=>{const it=tsIt();if(b.dataset.v==='plate'){if(!it.plate){const bx=itemBox(D,D.sel,tsx,true),pd=bx.size*0.5;it.plate=D.last[D.sel]||{w:bx.w+pd*2,h:bx.size*1.25+pd,color:'auto',border:0};}}else{if(it.plate)D.last[D.sel]=it.plate;it.plate=null;}syncTs();tsReq();};
+for(const b of document.querySelectorAll('#tsPlate button'))b.onclick=()=>{const it=tsIt();if(b.dataset.v==='plate'){if(!it.plate){const bx=itemBox(D,D.sel,tsx,true),pd=bx.size*0.5;it.plate=D.last[D.sel]||{w:bx.w+pd*2,h:bx.lh+pd,color:'auto',border:0};}}else{if(it.plate)D.last[D.sel]=it.plate;it.plate=null;}syncTs();tsReq();};
 for(const b of document.querySelectorAll('#tsBorder button'))b.onclick=()=>{const it=tsIt();if(it.plate){it.plate.border=+b.dataset.v;syncTs();tsReq();}};
 $('#tsSmall').onclick=()=>{const it=tsIt();it.sz=Math.max(0.4,it.sz/1.12);tsReq();};$('#tsBig').onclick=()=>{const it=tsIt();it.sz=Math.min(3,it.sz*1.12);tsReq();};
 $('#tsCancel').onclick=closeTset;

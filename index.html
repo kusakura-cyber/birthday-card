@@ -69,6 +69,7 @@ input{-webkit-user-select:text;user-select:text}
 .field.msgfield{color:var(--ink);font-weight:700;font-size:16px}
 .msgfield textarea{width:100%;min-height:84px;resize:none;font:inherit;font-size:20px;font-weight:700;line-height:1.4;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .msgfield textarea:focus{outline:none;border-color:var(--shu)}
+.msgs{display:flex;flex-direction:column;gap:10px}
 .txtrow.shiki{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .stick{position:sticky;bottom:-22px;margin:0 -20px -22px;padding:10px 20px 22px;background:linear-gradient(rgba(255,255,255,0),#fff 14px)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -212,12 +213,18 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <label class="field">年齢<span class="agewrap"><input id="ageIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="例 90"><b>歳</b></span></label>
           <label class="field">日付<input id="dateIn" type="date"></label>
         </div>
-        <label class="field msgfield">コメント<textarea id="msgIn" rows="2" maxlength="60" autocomplete="off" placeholder="例 いつも笑顔をありがとう"></textarea></label>
+        <div class="msgs" id="msgs">
+          <label class="field msgfield"><span>コメント<span class="mnum"></span></span><textarea id="msgIn" rows="2" maxlength="60" autocomplete="off" placeholder="例 いつも笑顔をありがとう"></textarea></label>
+          <label class="field msgfield" hidden><span>コメント<span class="mnum">2</span></span><textarea id="msgIn2" rows="2" maxlength="60" autocomplete="off" placeholder="例 これからもお元気で"></textarea></label>
+          <label class="field msgfield" hidden><span>コメント<span class="mnum">3</span></span><textarea id="msgIn3" rows="2" maxlength="60" autocomplete="off" placeholder=""></textarea></label>
+          <label class="field msgfield" hidden><span>コメント<span class="mnum">4</span></span><textarea id="msgIn4" rows="2" maxlength="60" autocomplete="off" placeholder=""></textarea></label>
+        </div>
+        <button class="btn sub" id="btnAddMsg" type="button">＋ コメントをふやす</button>
         <button class="btn primary big" id="btnMake" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           できあがり
         </button>
-        <p class="hint">日付は、はじめは今日になっています。入れなかったものは、カードに出ません。コメントは、改行すると行をかえられます。</p>
+        <p class="hint">日付は、はじめは今日になっています。入れなかったものは、カードに出ません。コメントは、改行すると行をかえられます。「＋ コメントをふやす」で4つまで入れられます。</p>
         <p class="hint">年齢・日付・コメントは、それぞれ指で動かせます。文字のあたりを2本の指で広げると大きく、つまむと小さくなります。</p>
         <button class="btn sub" id="btnToEdit" type="button">2にもどる</button>
       </div>
@@ -283,7 +290,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-p="a3">A3</button>
         </div>
         <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
-        <p class="hint" id="appVer">アプリの版：12月4日 その14</p>
+        <p class="hint" id="appVer">アプリの版：12月4日 その15</p>
       </section>
       <section>
         <details open>
@@ -380,7 +387,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
     <div class="setup-side">
       <p class="lead">年齢・日付・コメントは、それぞれ指で動かせます。さわった方の文字を、下で設定できます。板をつけたときは、角の○を引っぱると板の大きさが変わります。</p>
       <h3 class="sh">設定する文字</h3>
-      <div class="seg" id="tsWhich"><button type="button" data-v="age">年齢</button><button type="button" data-v="date">日付</button><button type="button" data-v="msg">コメント</button></div>
+      <div class="seg" id="tsWhich"><button type="button" data-v="age">年齢</button><button type="button" data-v="date">日付</button><button type="button" data-v="msg">コメント1</button><button type="button" data-v="msg2">コメント2</button><button type="button" data-v="msg3">コメント3</button><button type="button" data-v="msg4">コメント4</button></div>
       <h3 class="sh"><span class="who">年齢</span>の背景</h3>
       <div class="seg two" id="tsPlate"><button type="button" data-v="none">なし</button><button type="button" data-v="plate">無地の板をつける</button></div>
       <div id="tsPlateOpts" style="display:flex;flex-direction:column;gap:14px">
@@ -538,10 +545,11 @@ function fmtDate(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return
   if(dateFmt==='md')return `${mo}月${d}日`;
   if(dateFmt==='wa'){const t=y*10000+mo*100+d;const [era,base]=t>=20190501?['令和',2018]:t>=19890108?['平成',1988]:['昭和',1925];const ey=y-base;return `${era}${ey===1?'元':ey}年${mo}月${d}日`;}
   return `${y}年${mo}月${d}日`;}
-const KEYS=['age','date','msg'],TK={age:0.058,date:0.032,msg:0.04},TNAME={age:'年齢',date:'日付',msg:'コメント'};
+const MSGS=['msg','msg2','msg3','msg4'],KEYS=['age','date',...MSGS],TK={age:0.058,date:0.032,msg:0.04,msg2:0.04,msg3:0.04,msg4:0.04},TNAME={age:'年齢',date:'日付',msg:'コメント1',msg2:'コメント2',msg3:'コメント3',msg4:'コメント4'};
+const isMsg=k=>MSGS.includes(k),msgEl=k=>$('#msgIn'+(k==='msg'?'':k.slice(3)));
 /* the comment: blank lines and spaces at the ends dropped, at most 4 lines */
-const msgText=()=>$('#msgIn').value.replace(/\r/g,'').split('\n').map(l=>l.trim()).join('\n').replace(/^\n+|\n+$/g,'').replace(/\n{2,}/g,'\n').split('\n').slice(0,4).join('\n');
-function itemText(k,sample){if(k==='msg')return msgText()||(sample?'おめでとうございます':'');if(k==='age'){const a=normAge($('#ageIn').value)||(sample?'90':'');return a?`${a}歳`:'';}return fmtDate($('#dateIn').value)||(sample?fmtDate(today()):'');}
+const msgText=k=>msgEl(k).value.replace(/\r/g,'').split('\n').map(l=>l.trim()).join('\n').replace(/^\n+|\n+$/g,'').replace(/\n{2,}/g,'\n').split('\n').slice(0,4).join('\n');
+function itemText(k,sample){if(isMsg(k))return msgText(k)||(sample&&(k==='msg'||k===sample)?'おめでとうございます':'');if(k==='age'){const a=normAge($('#ageIn').value)||(sample?'90':'');return a?`${a}歳`:'';}return fmtDate($('#dateIn').value)||(sample?fmtDate(today()):'');}
 const TCOLS=['#3b2a26','#111111','#c4384f','#ffffff'],PCOLS=['#ffffff','#fff6e5','#fde3ea','#e3f1fb','#e6f4ec'];
 const isHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 function cleanPlate(p){if(!p||!(+p.w>0)||!(+p.h>0))return null;return{w:+p.w,h:+p.h,color:p.color==='auto'||isHex(p.color)?p.color:'auto',border:p.border?1:0};}
@@ -549,8 +557,8 @@ const num=v=>typeof v==='number'&&isFinite(v);
 function cleanItem(it){it=it&&typeof it==='object'?it:{};const has=num(it.x)&&num(it.y);return{x:has?it.x:null,y:has?it.y:null,sz:num(it.sz)?Math.min(3,Math.max(0.4,it.sz)):1,col:isHex(it.col)?it.col:null,plate:cleanPlate(it.plate)};}
 /* age and date each have a place, size, colour and plate. Frames saved before they moved separately kept one block
    (tp, plate, tsz, tcol): split that block into two items so the card looks the same and the same area stays covered */
-function txFrom(r){if(r.tx&&typeof r.tx==='object')return{age:cleanItem(r.tx.age),date:cleanItem(r.tx.date),msg:cleanItem(r.tx.msg)};
-  const sz=num(r.tsz)?Math.min(3,Math.max(0.4,r.tsz)):1,col=isHex(r.tcol)?r.tcol:null,mk=()=>({x:null,y:null,sz,col,plate:null}),tx={age:mk(),date:mk(),msg:cleanItem(null)};
+function txFrom(r){if(r.tx&&typeof r.tx==='object')return Object.fromEntries(KEYS.map(k=>[k,cleanItem(r.tx[k])]));
+  const sz=num(r.tsz)?Math.min(3,Math.max(0.4,r.tsz)):1,col=isHex(r.tcol)?r.tcol:null,mk=()=>({x:null,y:null,sz,col,plate:null}),tx={age:mk(),date:mk()};for(const k of MSGS)tx[k]=cleanItem(null);
   const tp=r.tp&&num(r.tp.x)&&num(r.tp.y)?r.tp:null,pl=cleanPlate(r.plate);if((!tp&&!pl)||!num(r.h)||!r.win)return tx;
   const H=r.h,aL=H*TK.age*sz*1.25,dL=H*TK.date*sz*1.25,h=aL+dL,c=tp||autoTextPos(r);tx.age.x=tx.date.x=c.x;
   if(!pl){tx.age.y=c.y-h/2+aL/2;tx.date.y=c.y+h/2-dL/2;return tx;}
@@ -571,18 +579,21 @@ function autoTextPos(f){const W=f.win,below=f.h-(W.y+W.h),above=W.y;
   if(below>=f.h*0.15||below>=above)return{x:W.x+W.w/2,y:Math.min(f.h-f.h*0.08,W.y+W.h+Math.max(f.h*0.09,below*0.28))};
   return{x:W.x+W.w/2,y:Math.max(f.h*0.08,W.y-Math.max(f.h*0.09,above*0.28))};}
 function autoItemPos(f,k){const c=autoTextPos(f),aL=f.h*TK.age*f.tx.age.sz*1.25,dL=f.h*TK.date*f.tx.date.sz*1.25,g=f.h*0.025,h=aL+dL+g;return k==='age'?{x:c.x,y:c.y-h/2+aL/2}:{x:c.x,y:c.y+h/2-dL/2};}
-/* the comment goes next to the age and date, on the side away from the photo (under the date, or over the age), and stays inside the card */
-function autoMsgPos(f,x,bh){const W=f.win,g=f.h*0.03,m=f.h*0.03,bs=['age','date'].map(k=>itemBox(f,k,x,true)).filter(Boolean);
-  const top=Math.min(...bs.map(b=>b.y-b.bh/2)),bot=Math.max(...bs.map(b=>b.y+b.bh/2)),cx=bs[bs.length-1].x;
-  if((top+bot)/2>W.y+W.h/2)return{x:cx,y:Math.max(bh/2,Math.min(bot+g+bh/2,f.h-m-bh/2))};
-  return{x:cx,y:Math.min(f.h-bh/2,Math.max(top-g-bh/2,m+bh/2))};}
+/* a comment goes next to the age and date, on the side away from the photo, after what is already there.
+   When that side is full it goes on the other side of the photo; when both are full, at the edge of the card (the person moves it) */
+function autoMsgPos(f,x,bh,k,sample){const W=f.win,g=f.h*0.02,m=f.h*0.03,wc=W.y+W.h/2,ad=['age','date'].map(q=>itemBox(f,q,x,true)).filter(Boolean);
+  const bs=ad.concat(MSGS.slice(0,MSGS.indexOf(k)).map(q=>itemBox(f,q,x,sample)).filter(Boolean)),cx=ad[ad.length-1].x,wx=W.x+W.w/2;
+  const under=()=>Math.max(W.y+W.h,...bs.filter(b=>b.y>wc).map(b=>b.y+b.bh/2))+g+bh/2,over=()=>Math.min(W.y,...bs.filter(b=>b.y<=wc).map(b=>b.y-b.bh/2))-g-bh/2;
+  const fitsU=y=>y+bh/2<=f.h-m,fitsO=y=>y-bh/2>=m;
+  if(ad.reduce((s,b)=>s+b.y,0)/ad.length>wc){const y=under();if(fitsU(y))return{x:cx,y};const y2=over();if(fitsO(y2))return{x:wx,y:y2};return{x:cx,y:f.h-m-bh/2};}
+  const y=over();if(fitsO(y))return{x:cx,y};const y2=under();if(fitsU(y2))return{x:wx,y:y2};return{x:cx,y:m+bh/2};}
 /* break a line that is wider than the card, letter by letter; 、。 and closing brackets stay at the end of the line */
 function wrapLines(x,t,maxW){const out=[];for(const par of t.split('\n')){if(x.measureText(par).width<=maxW){out.push(par);continue;}let cur='';
     for(const ch of Array.from(par)){if(cur&&x.measureText(cur+ch).width>maxW&&!'、。，．,.!?！？」』）)ー〜…'.includes(ch)){out.push(cur);cur=ch===' '||ch==='　'?'':ch;}else cur+=ch;}if(cur)out.push(cur);}
   return out;}
 function itemBox(f,k,x,sample){const it=f.tx[k],t=itemText(k,sample),pl=it.plate;if(!t&&!pl)return null;const size=f.h*TK[k]*it.sz;x.font=`bold ${size}px ${JP}`;
-  const lines=t?(k==='msg'?wrapLines(x,t,f.w*0.84):[t]):[],w=lines.reduce((m,l)=>Math.max(m,x.measureText(l).width),0),lh=lines.length*size*1.25;let bw=w,bh=lh;if(pl){const pd=t?size*0.25:0;bw=Math.max(pl.w,w+pd*2);bh=Math.max(pl.h,lh+pd);}
-  const p=it.x!=null?it:k==='msg'?autoMsgPos(f,x,bh):autoItemPos(f,k);return{key:k,t,lines,size,w,lh,bw,bh,x:Math.min(Math.max(p.x,bw/2),f.w-bw/2),y:Math.min(Math.max(p.y,bh/2),f.h-bh/2)};}
+  const lines=t?(isMsg(k)?wrapLines(x,t,f.w*0.84):[t]):[],w=lines.reduce((m,l)=>Math.max(m,x.measureText(l).width),0),lh=lines.length*size*1.25;let bw=w,bh=lh;if(pl){const pd=t?size*0.25:0;bw=Math.max(pl.w,w+pd*2);bh=Math.max(pl.h,lh+pd);}
+  const p=it.x!=null?it:isMsg(k)?autoMsgPos(f,x,bh,k,sample):autoItemPos(f,k);return{key:k,t,lines,size,w,lh,bw,bh,x:Math.min(Math.max(p.x,bw/2),f.w-bw/2),y:Math.min(Math.max(p.y,bh/2),f.h-bh/2)};}
 const textBoxes=(f,x,sample)=>KEYS.map(k=>itemBox(f,k,x,sample)).filter(Boolean);
 const boxCorners=b=>[[b.x-b.bw/2,b.y-b.bh/2],[b.x+b.bw/2,b.y-b.bh/2],[b.x-b.bw/2,b.y+b.bh/2],[b.x+b.bw/2,b.y+b.bh/2]];
 const inBox=(b,p,pd=0)=>Math.abs(p.x-b.x)<=b.bw/2+pd&&Math.abs(p.y-b.y)<=b.bh/2+pd;
@@ -595,14 +606,18 @@ function drawText(x,f,o={}){const bs=textBoxes(f,x,o.sample);x.save();x.textAlig
   if(o.guide)for(const b of bs){const on=o.active===b.key,pd=f.h*0.012;x.setLineDash([f.h*0.012,f.h*0.008]);x.lineWidth=f.h*(on?0.004:0.003);x.strokeStyle=on?'#d63f2a':'rgba(214,63,42,.5)';x.strokeRect(b.x-b.bw/2-pd,b.y-b.bh/2-pd,b.bw+pd*2,b.bh+pd*2);
     if(o.handles&&on&&f.tx[b.key].plate){x.setLineDash([]);for(const [hx,hy] of boxCorners(b)){x.beginPath();x.arc(hx,hy,f.h*0.013,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.lineWidth=f.h*0.004;x.strokeStyle='#d63f2a';x.stroke();}}}
   x.restore();return bs;}
-for(const id of ['ageIn','dateIn','msgIn'])$('#'+id).addEventListener('input',()=>req());
+for(const id of ['ageIn','dateIn','msgIn','msgIn2','msgIn3','msgIn4'])$('#'+id).addEventListener('input',()=>req());
+/* comment boxes: one at first, "＋" opens the next (up to four) */
+let msgShown=1;
+function syncMsgs(){document.querySelectorAll('#msgs .msgfield').forEach((l,i)=>{l.hidden=i>=msgShown;l.querySelector('.mnum').textContent=msgShown>1?String(i+1):'';});$('#btnAddMsg').hidden=msgShown>=MSGS.length;}
+$('#btnAddMsg').onclick=()=>{msgShown=Math.min(MSGS.length,msgShown+1);syncMsgs();msgEl(MSGS[msgShown-1]).focus();};
 $('#ageIn').addEventListener('change',e=>{e.target.value=normAge(e.target.value);req();});
 $('#ageIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
 /* tapping anywhere outside a text box closes the iPad keyboard, so nothing stays hidden under it */
 document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&a.type==='text')&&!(e.target.closest&&e.target.closest('input,textarea')))a.blur();},true);
 function setDateFmt(v){dateFmt=['ad','wa','md'].includes(v)?v:'ad';for(const b of document.querySelectorAll('#dateFmt button'))b.setAttribute('aria-pressed',String(b.dataset.f===dateFmt));req();}
 for(const b of document.querySelectorAll('#dateFmt button'))b.onclick=()=>{setDateFmt(b.dataset.f);store.setMeta('datefmt',dateFmt).catch(()=>{});};
-function resetText(){$('#ageIn').value='';$('#msgIn').value='';$('#dateIn').value=today();}
+function resetText(){$('#ageIn').value='';for(const k of MSGS)msgEl(k).value='';msgShown=1;syncMsgs();$('#dateIn').value=today();}
 
 /* photo position: always covers the window, never leaves a gap */
 function cover(){const W=st.cur.win,{w,h}=dims(st.photo);return Math.max(W.w/w,W.h/h);}
@@ -854,22 +869,22 @@ function closeTset(){$('#tset').hidden=true;if(Df&&Df!==st.cur){free(Df.prev);Df
 function layoutTs(){if(!D||$('#tset').hidden)return;const area=$('#tsArea'),W=area.clientWidth-32,H=area.clientHeight-32;if(W<=0||H<=0)return;const ar=D.w/D.h;let w=W,h=w/ar;if(h>H){h=H;w=h*ar;}w=Math.floor(w);h=Math.floor(h);
   tsv.style.width=w+'px';tsv.style.height=h+'px';const dpr=Math.min(window.devicePixelRatio||1,2);tsv.width=Math.round(w*dpr);tsv.height=Math.round(h*dpr);drawTs();}
 new ResizeObserver(layoutTs).observe($('#tsArea'));
-function drawTs(){if(!D)return;const x=tsx,k=tsv.width/D.w;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,tsv.width,tsv.height);x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,D.w,D.h);placeholder(x,D.win);x.drawImage(D.prev,0,0,D.w,D.h);drawText(x,D,{guide:true,active:D.sel,sample:true,handles:true});const i=$('#tsPcol .sw-auto i'),ac=D._ac&&D._ac[D.sel];if(i&&ac)i.style.background=ac.c;}
+function drawTs(){if(!D)return;const x=tsx,k=tsv.width/D.w;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,tsv.width,tsv.height);x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,D.w,D.h);placeholder(x,D.win);x.drawImage(D.prev,0,0,D.w,D.h);drawText(x,D,{guide:true,active:D.sel,sample:D.sel,handles:true});const i=$('#tsPcol .sw-auto i'),ac=D._ac&&D._ac[D.sel];if(i&&ac)i.style.background=ac.c;}
 const toD=e=>{const r=tsv.getBoundingClientRect();return{x:(e.clientX-r.left)*D.w/r.width,y:(e.clientY-r.top)*D.h/r.height};};
 tsv.addEventListener('pointerdown',e=>{if(!D)return;e.preventDefault();const p=toD(e);try{tsv.setPointerCapture(e.pointerId);}catch(_){}
-  const sb=itemBox(D,D.sel,tsx,true);
+  const sb=itemBox(D,D.sel,tsx,D.sel);
   if(sb&&tsIt().plate){const hr=D.h*0.035,cs=boxCorners(sb),hi=cs.findIndex(([hx,hy])=>Math.hypot(hx-p.x,hy-p.y)<hr);if(hi>=0){const o=cs[3-hi];tg={type:'size',ax:o[0],ay:o[1]};tsReq();return;}}
-  const pd=D.h*0.012;let hit=sb&&inBox(sb,p,pd)?sb:null;if(!hit)for(const b of textBoxes(D,tsx,true))if(inBox(b,p,pd)){hit=b;break;}
+  const pd=D.h*0.012;let hit=sb&&inBox(sb,p,pd)?sb:null;if(!hit)for(const b of textBoxes(D,tsx,D.sel))if(inBox(b,p,pd)){hit=b;break;}
   if(hit&&hit.key!==D.sel){D.sel=hit.key;syncTs();}
   const it=tsIt();if(!hit){it.x=p.x;it.y=p.y;}const c=hit||it;tg={type:'move',ox:p.x-c.x,oy:p.y-c.y};tsReq();});
 tsv.addEventListener('pointermove',e=>{if(!tg||!D)return;const p=toD(e),it=tsIt();
   if(tg.type==='move'){it.x=Math.min(Math.max(p.x-tg.ox,0),D.w);it.y=Math.min(Math.max(p.y-tg.oy,0),D.h);}
   else{const mn=D.h*0.03;it.plate.w=Math.max(mn,Math.abs(p.x-tg.ax));it.plate.h=Math.max(mn,Math.abs(p.y-tg.ay));it.x=(p.x+tg.ax)/2;it.y=(p.y+tg.ay)/2;}
   tsReq();});
-const tgEnd=()=>{if(!tg)return;tg=null;const it=tsIt(),b=itemBox(D,D.sel,tsx,true);if(b){it.x=b.x;it.y=b.y;if(it.plate){it.plate.w=b.bw;it.plate.h=b.bh;}}tsReq();};
+const tgEnd=()=>{if(!tg)return;tg=null;const it=tsIt(),b=itemBox(D,D.sel,tsx,D.sel);if(b){it.x=b.x;it.y=b.y;if(it.plate){it.plate.w=b.bw;it.plate.h=b.bh;}}tsReq();};
 tsv.addEventListener('pointerup',tgEnd);tsv.addEventListener('pointercancel',tgEnd);
 for(const b of document.querySelectorAll('#tsWhich button'))b.onclick=()=>{D.sel=b.dataset.v;syncTs();tsReq();};
-for(const b of document.querySelectorAll('#tsPlate button'))b.onclick=()=>{const it=tsIt();if(b.dataset.v==='plate'){if(!it.plate){const bx=itemBox(D,D.sel,tsx,true),pd=bx.size*0.5;it.plate=D.last[D.sel]||{w:bx.w+pd*2,h:bx.lh+pd,color:'auto',border:0};}}else{if(it.plate)D.last[D.sel]=it.plate;it.plate=null;}syncTs();tsReq();};
+for(const b of document.querySelectorAll('#tsPlate button'))b.onclick=()=>{const it=tsIt();if(b.dataset.v==='plate'){if(!it.plate){const bx=itemBox(D,D.sel,tsx,D.sel),pd=bx.size*0.5;it.plate=D.last[D.sel]||{w:bx.w+pd*2,h:bx.lh+pd,color:'auto',border:0};}}else{if(it.plate)D.last[D.sel]=it.plate;it.plate=null;}syncTs();tsReq();};
 for(const b of document.querySelectorAll('#tsBorder button'))b.onclick=()=>{const it=tsIt();if(it.plate){it.plate.border=+b.dataset.v;syncTs();tsReq();}};
 $('#tsSmall').onclick=()=>{const it=tsIt();it.sz=Math.max(0.4,it.sz/1.12);tsReq();};$('#tsBig').onclick=()=>{const it=tsIt();it.sz=Math.min(3,it.sz*1.12);tsReq();};
 $('#tsCancel').onclick=closeTset;

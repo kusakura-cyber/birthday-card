@@ -290,7 +290,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-p="a3">A3</button>
         </div>
         <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
-        <p class="hint" id="appVer">アプリの版：12月4日 その15</p>
+        <p class="hint" id="appVer">アプリの版：12月4日 その16</p>
       </section>
       <section>
         <details open>
@@ -467,6 +467,7 @@ const store=(()=>{let dbp=null,mem=false;const M={frames:new Map(),meta:new Map(
   return{get memOnly(){return mem;},
     all:()=>go(()=>[...M.frames.values()],()=>run('frames','readonly',s=>s.getAll())),
     put:f=>go(()=>{M.frames.set(f.id,f);},()=>run('frames','readwrite',s=>s.put(f))),
+    get:id=>go(()=>M.frames.get(id),()=>run('frames','readonly',s=>s.get(id))),
     del:id=>go(()=>{M.frames.delete(id);},()=>run('frames','readwrite',s=>s.delete(id))),
     meta:k=>go(()=>M.meta.get(k),()=>run('meta','readonly',s=>s.get(k))),
     setMeta:(k,v)=>go(()=>{M.meta.set(k,v);},()=>run('meta','readwrite',s=>s.put(v,k)))};})();
@@ -490,16 +491,21 @@ function contentBox(c){const W=c.width,H=c.height;let d;try{d=c.getContext('2d',
   if(Math.max(t,H-b)<H*0.004&&Math.max(l,W-r)<W*0.004)return null;
   return{x:l,y:t,w:r-l,h:b-t};}
 /* cut a saved frame down to its design, keeping the photo window, the text places and the text size where they were */
-async function trimFrame(f){const img=await fileImg(f.png);const c=cv(f.w,f.h);c.getContext('2d').drawImage(img,0,0,f.w,f.h);drop(img);
+async function trimFrame(f){const img=await frameImg(f);const c=cv(f.w,f.h);c.getContext('2d').drawImage(img,0,0,f.w,f.h);drop(img);
   const b=contentBox(c);
   if(b){const o=cv(b.w,b.h);o.getContext('2d').drawImage(c,b.x,b.y,b.w,b.h,0,0,b.w,b.h);const W0=f.win,oh=f.h;
     const x0=Math.max(0,W0.x-b.x),y0=Math.max(0,W0.y-b.y);f.win={x:x0,y:y0,w:Math.max(1,Math.min(b.w,W0.x-b.x+W0.w)-x0),h:Math.max(1,Math.min(b.h,W0.y-b.y+W0.h)-y0)};
     for(const k of KEYS){const it=f.tx[k];if(it.x!=null){it.x-=b.x;it.y-=b.y;}it.sz=Math.min(3,Math.max(0.4,it.sz*oh/b.h));}
-    f.w=b.w;f.h=b.h;f.png=await toBlob(o,'image/png');f.thumb=await makeThumb(o,f.win);f.thumbSrc=await blobSrc(f.thumb);free(f.prev);f.prev=null;f._ac=null;free(o);}
+    f.w=b.w;f.h=b.h;f.png=await toBlob(o,'image/png');f.thumb=await makeThumb(o,f.win);f.thumbSrc=await thumbURL(f.thumb);free(f.prev);f.prev=null;f._ac=null;free(o);}
   c.width=c.height=1;f.trim=1;await store.put(plain(f));return!!b;}
 async function trimAll(){const todo=st.frames.filter(f=>!f.trim&&!f.sample);let n=0;if(!todo.length)return 0;busy('フレームのまわりの白い余白を切っています');await nextPaint();
   for(const f of todo){try{if(await trimFrame(f))n++;}catch(e){console.warn(e);}}return n;}
-async function hydrate(rec){return Object.assign(plain(rec),{prev:null,thumbSrc:await blobSrc(rec.thumb)});}
+/* On the iPad, a picture kept since the app started can stop being readable (for example after Safari was in the background).
+   Then read the frame again from storage. */
+async function frameImg(f){try{return await fileImg(f.png);}catch(e){console.warn('frame picture',e);}
+  const rec=await store.get(f.id);if(!rec||!rec.png)throw new Error('frame gone');f.png=rec.png;f.thumb=rec.thumb||f.thumb;return fileImg(rec.png);}
+const thumbURL=b=>blobToDataURL(b).catch(()=>blobSrc(b));  /* thumbnails are small: keep them as text so they never go blank */
+async function hydrate(rec){return Object.assign(plain(rec),{prev:null,thumbSrc:await thumbURL(rec.thumb)});}
 /* look at a small copy of the image and find connected areas of pixels that pass test() */
 function regions(c,max,test){const W=c.width,H=c.height,k=Math.min(1,max/Math.max(W,H));const gw=Math.max(1,Math.round(W*k)),gh=Math.max(1,Math.round(H*k));const t=cv(gw,gh);const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,gw,gh);const d=x.getImageData(0,0,gw,gh).data,N=gw*gh;
   const m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=test(d,i*4)?1:0;const seen=new Uint8Array(N),stack=new Int32Array(N),out=[];
@@ -520,7 +526,7 @@ function whiteSpot(c){const r=regions(c,300,(d,k)=>d[k+3]>200&&d[k]>=236&&d[k+1]
   if(kind==='circle'){const m=Math.max(r.w,r.h);return{kind,x:r.x+r.w/2-m/2,y:r.y+r.h/2-m/2,w:m,h:m};}return{kind,x:r.x,y:r.y,w:r.w,h:r.h};}
 
 async function selectFrame(f){if(st.cur&&st.cur!==f){free(st.cur.prev);st.cur.prev=null;}st.cur=f;if((st.mode==='done'||st.mode==='text')&&st.photo)setMode('edit');
-  if(f&&!f.prev){try{const img=await fileImg(f.png);f.prev=scaled(img,1500);drop(img);}catch(e){toast('フレームを読みこめませんでした');}}
+  if(f&&!f.prev){try{const img=await frameImg(f);f.prev=scaled(img,1500);drop(img);}catch(e){console.error(e);toast('フレームを読みこめませんでした');}}
   try{if(f)localStorage.setItem('bd.cur',f.id);}catch(e){}
   if(st.photo)fit();renderFrames();layoutCard();}
 function renderFrames(){const box=$('#frames');box.textContent='';for(const f of st.frames){const b=document.createElement('button');b.type='button';b.className='fr';b.setAttribute('aria-pressed',String(f===st.cur));const i=new Image();i.alt='';i.src=f.thumbSrc;const s=document.createElement('span');s.textContent=f.name;b.append(i,s);b.onclick=()=>selectFrame(f);box.append(b);}}
@@ -665,26 +671,37 @@ function setMode(m){st.mode=m;resetTextGesture();const none=!st.frames.length;
   for(const li of document.querySelectorAll('#steps li')){if(li.dataset.m===m)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');}
   const done=m==='done';view.hidden=done;$('#resultImg').hidden=!done;view.style.cursor=m==='edit'?'grab':m==='text'?'move':'default';
   if(m!=='done')$('#longpress').hidden=true;$('#btnResume').hidden=!(m==='start'&&st.photo);$('#panel').scrollTop=0;layoutCard();}
-function clearPhoto(){drop(st.photo);st.photo=null;free(st.pprev);st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;st.pdf=null;$('#resultImg').removeAttribute('src');}
+function clearPhoto(){free(st.photo);st.photo=null;free(st.pprev);st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;st.pdf=null;$('#resultImg').removeAttribute('src');}
 async function onPhoto(file){if(!file)return;if(!st.cur){toast('先にフレームを追加してください');return;}busy('写真を読みこんでいます');await nextPaint();
-  try{const img=await fileImg(file);clearPhoto();st.photo=img;st.pprev=scaled(img,1800);fit();setMode('edit');}
+  try{let src=file;try{src=new Blob([await file.arrayBuffer()],{type:file.type||'image/jpeg'});}catch(e){}
+    const img=await fileImg(src);let ph;try{ph=scaled(img,3200);}finally{drop(img);}if(!ph.getContext('2d'))throw new Error('no canvas');
+    clearPhoto();st.photo=ph;st.pprev=scaled(ph,1800);fit();setMode('edit');}
   catch(e){console.error(e);toast('写真を読みこめませんでした。もう一度ためしてください');}finally{busy(false);}}
 for(const id of ['camIn','libIn'])$('#'+id).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';onPhoto(f);});
 $('#zIn').onclick=()=>zoomBy(1.15);$('#zOut').onclick=()=>zoomBy(1/1.15);$('#zReset').onclick=()=>{fit();req();};
 
-async function renderCard(f,target){const full=await fileImg(f.png);let c=null;
-  try{let up=target/Math.max(f.w,f.h);if(f.w*f.h*up*up>MAXPX)up=Math.sqrt(MAXPX/(f.w*f.h));
-    c=cv(f.w*up,f.h*up);const x=c.getContext('2d');if(!x)throw new Error('no canvas');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(c.width/f.w,0,0,c.height/f.h,0,0);
-    const {w:pw,h:ph}=dims(st.photo),t=st.t;x.drawImage(st.photo,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);x.drawImage(full,0,0,f.w,f.h);drawText(x,f);
-    return{b:await toBlob(c,'image/jpeg',0.92),iw:c.width,ih:c.height};}
-  finally{drop(full);free(c);}}
+const failAt=(code,e)=>{const er=e instanceof Error?e:new Error(String(e));if(!er.code)er.code=code;return er;};
+async function renderCard(f,target){let full=null,c=null;
+  try{try{full=await frameImg(f);}catch(e){if(f.prev&&f.prev.width>1){console.warn('frame picture, using the preview',e);full=f.prev;}else throw failAt('F',e);}
+    let up=target/Math.max(f.w,f.h);if(f.w*f.h*up*up>MAXPX)up=Math.sqrt(MAXPX/(f.w*f.h));
+    c=cv(f.w*up,f.h*up);const x=c.getContext('2d');if(!x)throw failAt('C','no canvas');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(c.width/f.w,0,0,c.height/f.h,0,0);
+    const {w:pw,h:ph}=dims(st.photo),t=st.t,r=[t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s];
+    try{x.drawImage(st.photo,...r);}catch(e){if(!st.pprev)throw failAt('P',e);console.warn('photo, using the preview',e);x.drawImage(st.pprev,...r);}
+    try{x.drawImage(full,0,0,f.w,f.h);}catch(e){throw failAt('F',e);}
+    try{drawText(x,f);}catch(e){throw failAt('T',e);}
+    let b;try{b=await toBlob(c,'image/jpeg',0.92);}catch(e){throw failAt('B',e);}
+    return{b,iw:c.width,ih:c.height};}
+  finally{if(full!==f.prev)drop(full);free(c);}}
 /* 2600px is about 300dpi on a 22cm card. When the iPad is short of memory, wait a moment and try again smaller instead of failing. */
 async function makeCard(){const f=st.cur;if(!f||!st.photo)return;busy('カードをつくっています');await nextPaint();
   try{let r=null,err=null;
     for(const target of [2600,2000,1500]){try{r=await renderCard(f,target);break;}catch(e){err=e;console.warn('card',target,e);await new Promise(z=>setTimeout(z,300));}}
     if(!r)throw err;st.iw=r.iw;st.ih=r.ih;
-    if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=r.b;await buildPdf();st.resultURL=await blobSrc(r.b);$('#resultImg').src=st.resultURL;st.saved=false;setMode('done');}
-  catch(e){console.error(e);toast('うまくつくれませんでした。少し待って、もう一度「できあがり」を押してください');}finally{busy(false);}}
+    if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=r.b;
+    try{await buildPdf();}catch(e){throw failAt('D',e);}
+    try{st.resultURL=await blobSrc(r.b);}catch(e){throw failAt('S',e);}
+    $('#resultImg').src=st.resultURL;st.saved=false;setMode('done');}
+  catch(e){console.error(e);toast(`うまくつくれませんでした（${(e&&e.code)||'X'}）。少し待って、もう一度「できあがり」を押してください`);}finally{busy(false);}}
 $('#btnMake').onclick=makeCard;
 
 /* ---------- print-ready PDF: the card at the 色紙's size, on a portrait page, thin cut line ---------- */
@@ -862,7 +879,7 @@ function syncTs(){const it=tsIt(),pl=it.plate;for(const el of document.querySele
   swatch($('#tsTcol'),TCOLS,isHex(it.col)?it.col:TCOLS[0],c=>{tsIt().col=c;syncTs();tsReq();});}
 const tsFix=()=>{for(const k of KEYS){const b=itemBox(D,k,tsx,true);if(b){D.tx[k].x=b.x;D.tx[k].y=b.y;}}};
 async function openTset(f){busy('ひらいています');await nextPaint();
-  try{if(!f.prev){const img=await fileImg(f.png);f.prev=scaled(img,1500);drop(img);}}catch(e){busy(false);toast('フレームを読みこめませんでした');return;}
+  try{if(!f.prev){const img=await frameImg(f);f.prev=scaled(img,1500);drop(img);}}catch(e){busy(false);toast('フレームを読みこめませんでした');return;}
   Df=f;D={w:f.w,h:f.h,win:f.win,prev:f.prev,tx:txFrom(f),sel:'age',last:{}};tsFix();$('#tsetTitle').textContent=`文字の設定：${f.name}`;
   syncTs();busy(false);$('#tset').hidden=false;layoutTs();}
 function closeTset(){$('#tset').hidden=true;if(Df&&Df!==st.cur){free(Df.prev);Df.prev=null;}D=Df=null;}

@@ -109,6 +109,8 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
 .setup-side{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;background:var(--panel);border-radius:20px;padding:18px}
 .sh{margin:6px 0 -6px;font-size:16px;color:var(--ink2)}
 .seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shapes button{font-size:14px;padding:6px 2px}.shapes svg{display:block;width:30px;height:24px;margin:0 auto 2px}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swatches button,.sw-pick{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--c,#fff);cursor:pointer;padding:0;font:inherit;font-size:14px;font-weight:700;color:var(--ink)}
 .swatches .sw-auto{width:auto;padding:0 12px;display:flex;align-items:center;gap:8px}
@@ -220,6 +222,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <label class="field msgfield" hidden><span>コメント<span class="mnum">4</span></span><textarea id="msgIn4" rows="2" maxlength="60" autocomplete="off" placeholder=""></textarea></label>
         </div>
         <button class="btn sub" id="btnAddMsg" type="button">＋ コメントをふやす</button>
+        <button class="btn sub" id="btnDeco" type="button">文字の色・背景を変える</button>
         <button class="btn primary big" id="btnMake" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           できあがり
@@ -276,7 +279,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-f="wa">令和8年12月3日</button>
           <button type="button" data-f="md">12月3日</button>
         </div>
-        <p class="hint">年齢・日付・コメントの文字は、フレームごとに「文字の設定」で場所・大きさ・色、無地の板を、それぞれ別に決められます。カードをつくる画面で文字を指で動かしても、その場所を覚えます。</p>
+        <p class="hint">年齢・日付・コメントの文字は、フレームごとに「文字の設定」で場所・大きさ・色と、背景のかたち（四角・モクモク・まる）を、それぞれ別に決められます。カードをつくる画面で文字を指で動かしても、その場所を覚えます。</p>
         <h3 style="margin:8px 0 0;font-size:18px">色紙の大きさ</h3>
         <div class="txtrow shiki">
           <label class="field">横<span class="agewrap"><input id="shikiW" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"><b>cm</b></span></label>
@@ -290,7 +293,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-p="a3">A3</button>
         </div>
         <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
-        <p class="hint" id="appVer">アプリの版：12月4日 その16</p>
+        <p class="hint" id="appVer">アプリの版：12月8日 その17</p>
       </section>
       <section>
         <details open>
@@ -385,22 +388,22 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
   <div class="setup-grid">
     <div class="setup-area" id="tsArea"><canvas id="tsView" aria-label="文字の見本"></canvas></div>
     <div class="setup-side">
-      <p class="lead">年齢・日付・コメントは、それぞれ指で動かせます。さわった方の文字を、下で設定できます。板をつけたときは、角の○を引っぱると板の大きさが変わります。</p>
+      <p class="lead">年齢・日付・コメントは、それぞれ指で動かせます。さわった文字を、下で設定できます。背景をつけたときは、角の○を引っぱると背景の大きさが変わります。</p>
       <h3 class="sh">設定する文字</h3>
       <div class="seg" id="tsWhich"><button type="button" data-v="age">年齢</button><button type="button" data-v="date">日付</button><button type="button" data-v="msg">コメント1</button><button type="button" data-v="msg2">コメント2</button><button type="button" data-v="msg3">コメント3</button><button type="button" data-v="msg4">コメント4</button></div>
+      <h3 class="sh"><span class="who">年齢</span>の色</h3>
+      <div class="swatches" id="tsTcol"></div>
       <h3 class="sh"><span class="who">年齢</span>の背景</h3>
-      <div class="seg two" id="tsPlate"><button type="button" data-v="none">なし</button><button type="button" data-v="plate">無地の板をつける</button></div>
+      <div class="seg four shapes" id="tsPlate"><button type="button" data-v="none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d='M6 18L18 6'/></svg>なし</button><button type="button" data-v="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x='3' y='6' width='18' height='12' rx='3'/></svg>四角</button><button type="button" data-v="moku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d='M20.1 12.0Q22.2 14.3 18.8 15.4Q19.0 18.3 15.4 17.8Q13.5 20.2 10.8 18.3Q7.6 19.6 6.7 16.8Q3.1 16.5 4.2 13.8Q1.4 12.0 4.2 10.2Q3.1 7.5 6.7 7.2Q7.6 4.4 10.8 5.7Q13.5 3.8 15.4 6.2Q19.0 5.7 18.8 8.6Q22.2 9.7 20.1 12.0Z'/></svg>モクモク</button><button type="button" data-v="oval"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><ellipse cx='12' cy='12' rx='9' ry='7'/></svg>まる</button></div>
       <div id="tsPlateOpts" style="display:flex;flex-direction:column;gap:14px">
-        <h3 class="sh">板の色</h3>
+        <h3 class="sh">背景の色</h3>
         <div class="swatches" id="tsPcol"></div>
-        <h3 class="sh">板のふち</h3>
-        <div class="seg two" id="tsBorder"><button type="button" data-v="0">なし</button><button type="button" data-v="1">あり</button></div>
+        <h3 class="sh">背景のふち</h3>
+        <div class="seg" id="tsBorder"><button type="button" data-v="0">なし</button><button type="button" data-v="1">茶色</button><button type="button" data-v="gold">金色</button></div>
       </div>
       <h3 class="sh"><span class="who">年齢</span>の大きさ</h3>
       <div class="seg two"><button type="button" id="tsSmall">小さく</button><button type="button" id="tsBig">大きく</button></div>
-      <h3 class="sh"><span class="who">年齢</span>の色</h3>
-      <div class="swatches" id="tsTcol"></div>
-      <p class="hint">「フレームに合わせる」は、板のまわりの色を読みとって同じ色にします。前の文字を隠したいときに使ってください。</p>
+      <p class="hint">背景の色の「フレームに合わせる」は、背景のまわりの色を読みとって同じ色にします。前の文字を隠したいときに使ってください。</p>
     </div>
   </div>
 </div>
@@ -555,10 +558,13 @@ const MSGS=['msg','msg2','msg3','msg4'],KEYS=['age','date',...MSGS],TK={age:0.05
 const isMsg=k=>MSGS.includes(k),msgEl=k=>$('#msgIn'+(k==='msg'?'':k.slice(3)));
 /* the comment: blank lines and spaces at the ends dropped, at most 4 lines */
 const msgText=k=>msgEl(k).value.replace(/\r/g,'').split('\n').map(l=>l.trim()).join('\n').replace(/^\n+|\n+$/g,'').replace(/\n{2,}/g,'\n').split('\n').slice(0,4).join('\n');
-function itemText(k,sample){if(isMsg(k))return msgText(k)||(sample&&(k==='msg'||k===sample)?'おめでとうございます':'');if(k==='age'){const a=normAge($('#ageIn').value)||(sample?'90':'');return a?`${a}歳`:'';}return fmtDate($('#dateIn').value)||(sample?fmtDate(today()):'');}
-const TCOLS=['#3b2a26','#111111','#c4384f','#ffffff'],PCOLS=['#ffffff','#fff6e5','#fde3ea','#e3f1fb','#e6f4ec'];
+function itemText(k,sample){const s=sample&&typeof sample==='object'?sample.only===k:!!sample&&(!isMsg(k)||k==='msg'||k===sample);
+  if(isMsg(k))return msgText(k)||(s?'おめでとうございます':'');if(k==='age'){const a=normAge($('#ageIn').value)||(s?'90':'');return a?`${a}歳`:'';}return fmtDate($('#dateIn').value)||(s?fmtDate(today()):'');}
+const TCOLS=['#3b2a26','#111111','#c4384f','#e26a8d','#d9772b','#a87a2a','#2f6b45','#24467a','#ffffff'],PCOLS=['#ffffff','#fff6e5','#fde3ea','#e3f1fb','#e6f4ec'],GOLD='#c9a24a',SHAPES=['round','moku','oval'];
+/* a shape needs more room than its text: an oval or a cloud is drawn larger so the words sit inside */
+const SHK=sh=>sh==='oval'?1.42:sh==='moku'?1.6:1;
 const isHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
-function cleanPlate(p){if(!p||!(+p.w>0)||!(+p.h>0))return null;return{w:+p.w,h:+p.h,color:p.color==='auto'||isHex(p.color)?p.color:'auto',border:p.border?1:0};}
+function cleanPlate(p){if(!p||!(+p.w>0)||!(+p.h>0))return null;return{w:+p.w,h:+p.h,color:p.color==='auto'||isHex(p.color)?p.color:'auto',border:p.border?1:0,bcol:isHex(p.bcol)?p.bcol:null,shape:SHAPES.includes(p.shape)?p.shape:'round'};}
 const num=v=>typeof v==='number'&&isFinite(v);
 function cleanItem(it){it=it&&typeof it==='object'?it:{};const has=num(it.x)&&num(it.y);return{x:has?it.x:null,y:has?it.y:null,sz:num(it.sz)?Math.min(3,Math.max(0.4,it.sz)):1,col:isHex(it.col)?it.col:null,plate:cleanPlate(it.plate)};}
 /* age and date each have a place, size, colour and plate. Frames saved before they moved separately kept one block
@@ -598,15 +604,20 @@ function wrapLines(x,t,maxW){const out=[];for(const par of t.split('\n')){if(x.m
     for(const ch of Array.from(par)){if(cur&&x.measureText(cur+ch).width>maxW&&!'、。，．,.!?！？」』）)ー〜…'.includes(ch)){out.push(cur);cur=ch===' '||ch==='　'?'':ch;}else cur+=ch;}if(cur)out.push(cur);}
   return out;}
 function itemBox(f,k,x,sample){const it=f.tx[k],t=itemText(k,sample),pl=it.plate;if(!t&&!pl)return null;const size=f.h*TK[k]*it.sz;x.font=`bold ${size}px ${JP}`;
-  const lines=t?(isMsg(k)?wrapLines(x,t,f.w*0.84):[t]):[],w=lines.reduce((m,l)=>Math.max(m,x.measureText(l).width),0),lh=lines.length*size*1.25;let bw=w,bh=lh;if(pl){const pd=t?size*0.25:0;bw=Math.max(pl.w,w+pd*2);bh=Math.max(pl.h,lh+pd);}
+  const lines=t?(isMsg(k)?wrapLines(x,t,f.w*0.84):[t]):[],w=lines.reduce((m,l)=>Math.max(m,x.measureText(l).width),0),lh=lines.length*size*1.25;let bw=w,bh=lh;if(pl){const pd=t?size*0.25:0,k=SHK(pl.shape);let nw=(w+pd*2)*k,nh=(lh+pd)*k;if(k>1)nh=Math.max(nh,pl.shape==='moku'?Math.min(nw*0.78,(lh+pd)*2.6):Math.min(nw*0.62,(lh+pd)*2.2));bw=Math.max(pl.w,nw);bh=Math.max(pl.h,nh);}
   const p=it.x!=null?it:isMsg(k)?autoMsgPos(f,x,bh,k,sample):autoItemPos(f,k);return{key:k,t,lines,size,w,lh,bw,bh,x:Math.min(Math.max(p.x,bw/2),f.w-bw/2),y:Math.min(Math.max(p.y,bh/2),f.h-bh/2)};}
 const textBoxes=(f,x,sample)=>KEYS.map(k=>itemBox(f,k,x,sample)).filter(Boolean);
 const boxCorners=b=>[[b.x-b.bw/2,b.y-b.bh/2],[b.x+b.bw/2,b.y-b.bh/2],[b.x-b.bw/2,b.y+b.bh/2],[b.x+b.bw/2,b.y+b.bh/2]];
 const inBox=(b,p,pd=0)=>Math.abs(p.x-b.x)<=b.bw/2+pd&&Math.abs(p.y-b.y)<=b.bh/2+pd;
 const boxDist=(b,p)=>Math.hypot(Math.max(0,Math.abs(p.x-b.x)-b.bw/2),Math.max(0,Math.abs(p.y-b.y)-b.bh/2));
 /* o: guide (dashed outlines), active (the item drawn as picked), sample (placeholder text), handles (plate corners of the active item) */
+/* the background behind a text: rounded box, oval, or a cloud (bumps around an oval, like a stamp) */
+function platePath(x,b,sh){if(sh==='oval'){x.beginPath();x.ellipse(b.x,b.y,b.bw/2,b.bh/2,0,0,Math.PI*2);return;}
+  if(sh==='moku'){const a=b.bw/2*0.88,c=b.bh/2*0.88,n=Math.max(10,Math.min(40,Math.round(Math.PI*(a+c)/(Math.min(b.bw,b.bh)*0.21)))),ph=Math.PI/n,rc=2/0.88-Math.cos(ph);
+    x.beginPath();x.moveTo(b.x+a,b.y);for(let i=0;i<n;i++){const t0=2*Math.PI*i/n,tm=t0+ph,t1=t0+2*ph;x.quadraticCurveTo(b.x+a*rc*Math.cos(tm),b.y+c*rc*Math.sin(tm),b.x+a*Math.cos(t1),b.y+c*Math.sin(t1));}x.closePath();return;}
+  rr(x,b.x-b.bw/2,b.y-b.bh/2,b.bw,b.bh,Math.min(b.bw,b.bh)*0.12);}
 function drawText(x,f,o={}){const bs=textBoxes(f,x,o.sample);x.save();x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
-  for(const b of bs){const pl=f.tx[b.key].plate;if(!pl)continue;x.fillStyle=plateColor(f,b);rr(x,b.x-b.bw/2,b.y-b.bh/2,b.bw,b.bh,Math.min(b.bw,b.bh)*0.12);x.fill();if(pl.border){x.lineWidth=f.h*0.004;x.strokeStyle='rgba(59,42,38,.55)';x.stroke();}}
+  for(const b of bs){const pl=f.tx[b.key].plate;if(!pl)continue;x.fillStyle=plateColor(f,b);platePath(x,b,pl.shape);x.fill();if(pl.border){x.lineWidth=f.h*(pl.bcol?0.005:0.004);x.strokeStyle=pl.bcol||'rgba(59,42,38,.55)';x.stroke();}}
   for(const b of bs){if(!b.t)continue;const it=f.tx[b.key],col=isHex(it.col)?it.col:TCOLS[0],L=b.size*1.25,y0=b.y-(b.lines.length-1)*L/2;x.font=`bold ${b.size}px ${JP}`;
     if(!it.plate){x.lineWidth=b.size*0.2;x.strokeStyle=isLight(col)?'#3b2a26':'#fff';b.lines.forEach((l,i)=>x.strokeText(l,b.x,y0+i*L));}x.fillStyle=col;b.lines.forEach((l,i)=>x.fillText(l,b.x,y0+i*L));}
   if(o.guide)for(const b of bs){const on=o.active===b.key,pd=f.h*0.012;x.setLineDash([f.h*0.012,f.h*0.008]);x.lineWidth=f.h*(on?0.004:0.003);x.strokeStyle=on?'#d63f2a':'rgba(214,63,42,.5)';x.strokeRect(b.x-b.bw/2-pd,b.y-b.bh/2-pd,b.bw+pd*2,b.bh+pd*2);
@@ -703,6 +714,7 @@ async function makeCard(){const f=st.cur;if(!f||!st.photo)return;busy('カード
     $('#resultImg').src=st.resultURL;st.saved=false;setMode('done');}
   catch(e){console.error(e);toast(`うまくつくれませんでした（${(e&&e.code)||'X'}）。少し待って、もう一度「できあがり」を押してください`);}finally{busy(false);}}
 $('#btnMake').onclick=makeCard;
+$('#btnDeco').onclick=()=>{if(st.cur)openTset(st.cur,true);};
 
 /* ---------- print-ready PDF: the card at the 色紙's size, on a portrait page, thin cut line ---------- */
 /* The page is always portrait, the paper every printer starts with: a landscape card is laid on its side so it is never
@@ -868,45 +880,55 @@ const tsReq=()=>{if(!tsRaf)tsRaf=requestAnimationFrame(()=>{tsRaf=0;drawTs();});
 function swatch(box,cols,cur,onPick,extra){box.textContent='';
   if(extra==='auto'){const b=document.createElement('button');b.type='button';b.className='sw-auto';const i=document.createElement('i');b.append(i,'フレームに合わせる');b.setAttribute('aria-pressed',String(cur==='auto'));b.onclick=()=>onPick('auto');box.append(b);}
   for(const c of cols){const b=document.createElement('button');b.type='button';b.style.setProperty('--c',c);b.setAttribute('aria-label',c);b.setAttribute('aria-pressed',String(cur===c));b.onclick=()=>onPick(c);box.append(b);}
-  if(extra==='auto'){const l=document.createElement('label');l.className='sw-pick';const inp=document.createElement('input');inp.type='color';inp.value=isHex(cur)?cur:'#ffffff';inp.oninput=()=>onPick(inp.value.toLowerCase());l.append('えらぶ',inp);
+  if(extra==='auto'||extra==='pick'){const l=document.createElement('label');l.className='sw-pick';const inp=document.createElement('input');inp.type='color';inp.value=isHex(cur)?cur:(extra==='pick'?'#3b2a26':'#ffffff');inp.oninput=()=>onPick(inp.value.toLowerCase());l.append('えらぶ',inp);
     if(isHex(cur)&&!cols.includes(cur)){l.style.background=cur;l.setAttribute('aria-pressed','true');}box.append(l);}}
-const tsIt=()=>D.tx[D.sel];
+const tsIt=()=>D.tx[D.sel],tsS=()=>D.live?{only:D.sel}:D.sel;
+const borderV=pl=>!pl.border?'0':pl.bcol===GOLD?'gold':'1';
 function syncTs(){const it=tsIt(),pl=it.plate;for(const el of document.querySelectorAll('#tset .who'))el.textContent=TNAME[D.sel];
   for(const b of document.querySelectorAll('#tsWhich button'))b.setAttribute('aria-pressed',String(b.dataset.v===D.sel));
-  for(const b of document.querySelectorAll('#tsPlate button'))b.setAttribute('aria-pressed',String((b.dataset.v==='plate')===!!pl));
+  for(const b of document.querySelectorAll('#tsPlate button'))b.setAttribute('aria-pressed',String(b.dataset.v===(pl?pl.shape:'none')));
   $('#tsPlateOpts').hidden=!pl;
-  if(pl){swatch($('#tsPcol'),PCOLS,pl.color,c=>{tsIt().plate.color=c;syncTs();tsReq();},'auto');for(const b of document.querySelectorAll('#tsBorder button'))b.setAttribute('aria-pressed',String(+b.dataset.v===pl.border));}
-  swatch($('#tsTcol'),TCOLS,isHex(it.col)?it.col:TCOLS[0],c=>{tsIt().col=c;syncTs();tsReq();});}
+  if(pl){swatch($('#tsPcol'),PCOLS,pl.color,c=>{tsIt().plate.color=c;syncTs();tsReq();},'auto');for(const b of document.querySelectorAll('#tsBorder button'))b.setAttribute('aria-pressed',String(b.dataset.v===borderV(pl)));}
+  swatch($('#tsTcol'),TCOLS,isHex(it.col)?it.col:TCOLS[0],c=>{tsIt().col=c;syncTs();tsReq();},'pick');}
 const tsFix=()=>{for(const k of KEYS){const b=itemBox(D,k,tsx,true);if(b){D.tx[k].x=b.x;D.tx[k].y=b.y;}}};
-async function openTset(f){busy('ひらいています');await nextPaint();
+async function openTset(f,live){busy('ひらいています');await nextPaint();
   try{if(!f.prev){const img=await frameImg(f);f.prev=scaled(img,1500);drop(img);}}catch(e){busy(false);toast('フレームを読みこめませんでした');return;}
-  Df=f;D={w:f.w,h:f.h,win:f.win,prev:f.prev,tx:txFrom(f),sel:'age',last:{}};tsFix();$('#tsetTitle').textContent=`文字の設定：${f.name}`;
+  Df=f;D={w:f.w,h:f.h,win:f.win,prev:f.prev,tx:txFrom(f),sel:'age',last:{},live:!!live};tsFix();$('#tsetTitle').textContent=`${live?'文字の色・背景':'文字の設定'}：${f.name}`;
   syncTs();busy(false);$('#tset').hidden=false;layoutTs();}
 function closeTset(){$('#tset').hidden=true;if(Df&&Df!==st.cur){free(Df.prev);Df.prev=null;}D=Df=null;}
 function layoutTs(){if(!D||$('#tset').hidden)return;const area=$('#tsArea'),W=area.clientWidth-32,H=area.clientHeight-32;if(W<=0||H<=0)return;const ar=D.w/D.h;let w=W,h=w/ar;if(h>H){h=H;w=h*ar;}w=Math.floor(w);h=Math.floor(h);
   tsv.style.width=w+'px';tsv.style.height=h+'px';const dpr=Math.min(window.devicePixelRatio||1,2);tsv.width=Math.round(w*dpr);tsv.height=Math.round(h*dpr);drawTs();}
 new ResizeObserver(layoutTs).observe($('#tsArea'));
-function drawTs(){if(!D)return;const x=tsx,k=tsv.width/D.w;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,tsv.width,tsv.height);x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,D.w,D.h);placeholder(x,D.win);x.drawImage(D.prev,0,0,D.w,D.h);drawText(x,D,{guide:true,active:D.sel,sample:D.sel,handles:true});const i=$('#tsPcol .sw-auto i'),ac=D._ac&&D._ac[D.sel];if(i&&ac)i.style.background=ac.c;}
+function drawTs(){if(!D)return;const x=tsx,k=tsv.width/D.w;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,tsv.width,tsv.height);x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,D.w,D.h);
+  if(D.live&&st.photo&&st.pprev){const {w:pw,h:ph}=dims(st.photo),t=st.t;x.imageSmoothingQuality='high';x.drawImage(st.pprev,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);}else placeholder(x,D.win);
+  x.drawImage(D.prev,0,0,D.w,D.h);drawText(x,D,{guide:true,active:D.sel,sample:tsS(),handles:true});const i=$('#tsPcol .sw-auto i'),ac=D._ac&&D._ac[D.sel];if(i&&ac)i.style.background=ac.c;}
 const toD=e=>{const r=tsv.getBoundingClientRect();return{x:(e.clientX-r.left)*D.w/r.width,y:(e.clientY-r.top)*D.h/r.height};};
 tsv.addEventListener('pointerdown',e=>{if(!D)return;e.preventDefault();const p=toD(e);try{tsv.setPointerCapture(e.pointerId);}catch(_){}
-  const sb=itemBox(D,D.sel,tsx,D.sel);
+  const sb=itemBox(D,D.sel,tsx,tsS());
   if(sb&&tsIt().plate){const hr=D.h*0.035,cs=boxCorners(sb),hi=cs.findIndex(([hx,hy])=>Math.hypot(hx-p.x,hy-p.y)<hr);if(hi>=0){const o=cs[3-hi];tg={type:'size',ax:o[0],ay:o[1]};tsReq();return;}}
-  const pd=D.h*0.012;let hit=sb&&inBox(sb,p,pd)?sb:null;if(!hit)for(const b of textBoxes(D,tsx,D.sel))if(inBox(b,p,pd)){hit=b;break;}
+  const pd=D.h*0.012;let hit=sb&&inBox(sb,p,pd)?sb:null;if(!hit)for(const b of textBoxes(D,tsx,tsS()))if(inBox(b,p,pd)){hit=b;break;}
   if(hit&&hit.key!==D.sel){D.sel=hit.key;syncTs();}
   const it=tsIt();if(!hit){it.x=p.x;it.y=p.y;}const c=hit||it;tg={type:'move',ox:p.x-c.x,oy:p.y-c.y};tsReq();});
 tsv.addEventListener('pointermove',e=>{if(!tg||!D)return;const p=toD(e),it=tsIt();
   if(tg.type==='move'){it.x=Math.min(Math.max(p.x-tg.ox,0),D.w);it.y=Math.min(Math.max(p.y-tg.oy,0),D.h);}
   else{const mn=D.h*0.03;it.plate.w=Math.max(mn,Math.abs(p.x-tg.ax));it.plate.h=Math.max(mn,Math.abs(p.y-tg.ay));it.x=(p.x+tg.ax)/2;it.y=(p.y+tg.ay)/2;}
   tsReq();});
-const tgEnd=()=>{if(!tg)return;tg=null;const it=tsIt(),b=itemBox(D,D.sel,tsx,D.sel);if(b){it.x=b.x;it.y=b.y;if(it.plate){it.plate.w=b.bw;it.plate.h=b.bh;}}tsReq();};
+const tgEnd=()=>{if(!tg)return;tg=null;const it=tsIt(),b=itemBox(D,D.sel,tsx,tsS());if(b){it.x=b.x;it.y=b.y;if(it.plate){it.plate.w=b.bw;it.plate.h=b.bh;}}tsReq();};
 tsv.addEventListener('pointerup',tgEnd);tsv.addEventListener('pointercancel',tgEnd);
 for(const b of document.querySelectorAll('#tsWhich button'))b.onclick=()=>{D.sel=b.dataset.v;syncTs();tsReq();};
-for(const b of document.querySelectorAll('#tsPlate button'))b.onclick=()=>{const it=tsIt();if(b.dataset.v==='plate'){if(!it.plate){const bx=itemBox(D,D.sel,tsx,D.sel),pd=bx.size*0.5;it.plate=D.last[D.sel]||{w:bx.w+pd*2,h:bx.lh+pd,color:'auto',border:0};}}else{if(it.plate)D.last[D.sel]=it.plate;it.plate=null;}syncTs();tsReq();};
-for(const b of document.querySelectorAll('#tsBorder button'))b.onclick=()=>{const it=tsIt();if(it.plate){it.plate.border=+b.dataset.v;syncTs();tsReq();}};
+/* background shape: the first stamp over a real card is white with a gold edge; in the frame settings it takes the frame's colour, to hide old writing */
+for(const b of document.querySelectorAll('#tsPlate button'))b.onclick=()=>{const it=tsIt(),v=b.dataset.v;
+  if(v==='none'){if(it.plate)D.last[D.sel]=it.plate;it.plate=null;}
+  else if(!it.plate){const bx=itemBox(D,D.sel,tsx,tsS()),pd=bx.size*0.5,old=D.last[D.sel];
+    it.plate=old?{...old}:D.live?{w:1,h:1,color:'#ffffff',border:1,bcol:GOLD,shape:v}:{w:bx.w+pd*2,h:bx.lh+pd,color:'auto',border:0,bcol:null,shape:v};
+    if(it.plate.shape!==v){const r=SHK(v)/SHK(it.plate.shape);it.plate.w*=r;it.plate.h*=r;}it.plate.shape=v;}
+  else if(it.plate.shape!==v){const r=SHK(v)/SHK(it.plate.shape);it.plate.w*=r;it.plate.h*=r;it.plate.shape=v;}
+  syncTs();tsReq();};
+for(const b of document.querySelectorAll('#tsBorder button'))b.onclick=()=>{const it=tsIt(),pl=it.plate,v=b.dataset.v;if(!pl)return;pl.border=v==='0'?0:1;pl.bcol=v==='gold'?GOLD:null;syncTs();tsReq();};
 $('#tsSmall').onclick=()=>{const it=tsIt();it.sz=Math.max(0.4,it.sz/1.12);tsReq();};$('#tsBig').onclick=()=>{const it=tsIt();it.sz=Math.min(3,it.sz*1.12);tsReq();};
 $('#tsCancel').onclick=closeTset;
 $('#tsSave').onclick=async()=>{const f=Df;if(!f)return;tsFix();f.tx=txFrom(D);f._ac=null;
-  try{await store.put(plain(f));toast('文字の設定を保存しました');}catch(e){toast('保存できませんでした');}closeTset();req();};
+  try{await store.put(plain(f));toast(D.live?'保存しました。このフレームでは、次のカードもこの色・背景になります':'文字の設定を保存しました');}catch(e){toast('保存できませんでした');}closeTset();req();};
 
 /* ---------- backup ---------- */
 $('#btnExport').onclick=async()=>{if(!st.frames.length){toast('フレームがありません');return;}busy('まとめています');await nextPaint();

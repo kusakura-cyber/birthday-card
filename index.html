@@ -293,7 +293,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button type="button" data-p="a3">A3</button>
         </div>
         <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
-        <p class="hint" id="appVer">アプリの版：12月8日 その17</p>
+        <p class="hint" id="appVer">アプリの版：12月15日 その18</p>
       </section>
       <section>
         <details open>
@@ -307,6 +307,17 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           </ol>
           <p>前に使った年齢や日付が入ったままのフレームは、そのまま追加して大丈夫です。「文字の設定」で<b>無地の板</b>をその文字の上に重ねると、隠して使えます。</p>
           <p>スライドの大きさを、使っている色紙と同じ形（たとえば幅22cm × 高さ19.5cm）にしておくと、色紙にぴったりの形で仕上がります。印刷の大きさは、左の「色紙の大きさ」で決まります。</p>
+        </details>
+        <details>
+          <summary>AIにフレームを作ってもらうには</summary>
+          <p>ChatGPTなどの、絵をつくれるAIにたのむと、新しいフレームが作れます。テーマや写真の枠の大きさをえらぶと、AIにたのむ文章（プロンプト）ができるページがあります。</p>
+          <a class="btn sub small" id="promptLink" href="prompt.html" target="_blank" rel="noopener" style="margin-bottom:12px;text-decoration:none">プロンプトをつくる</a>
+          <ol>
+            <li>「プロンプトをつくる」で、テーマや写真の枠をえらんで、できた文章をコピー</li>
+            <li>いつも使っているAIに貼りつけて送る</li>
+            <li>できた絵を保存して、左の「フレームを追加する」からえらぶ</li>
+          </ol>
+          <p>写真の枠の中が真っ白になっているので、わくが自動で置かれます。顔写真や名前は、AIに送らなくて大丈夫です。</p>
         </details>
         <details>
           <summary>PCとつなぐ（さいしょに1回だけ）</summary>
@@ -730,6 +741,7 @@ function sizeNote(ps){const side=ps.rot?'紙の中では、カードを横に寝
   :`${ps.paper}の紙に、横${cm(ps.cw)}cm × 縦${cm(ps.ch)}cmで印刷されます。色紙が${ps.paper}に入らないので少し小さくなります（「フレームの管理」で紙をB4かA3にすると、色紙の大きさになります）。${side}`;}
 const fmtCm=mm=>String(Math.round(mm)/10);
 function setShiki(v){const ok=x=>typeof x==='number'&&x>=50&&x<=420;shiki=v&&ok(v.w)&&ok(v.h)?{w:v.w,h:v.h}:{w:220,h:195};$('#shikiW').value=fmtCm(shiki.w);$('#shikiH').value=fmtCm(shiki.h);}
+$('#promptLink').addEventListener('click',e=>{e.currentTarget.href='prompt.html?w='+fmtCm(shiki.w)+'&h='+fmtCm(shiki.h);});
 for(const id of ['shikiW','shikiH']){const el=$('#'+id);
   el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur();}});
   el.addEventListener('change',async()=>{const v=parseFloat(String(el.value).replace(/[０-９．]/g,c=>c==='．'?'.':String.fromCharCode(c.charCodeAt(0)-0xFEE0)));

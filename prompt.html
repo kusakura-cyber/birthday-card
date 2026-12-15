@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff7f3">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>フレームのプロンプトづくり</title>
+<meta name="claude:search" content="誕生日カード用のフレーム画像をAIにたのむための文章（プロンプト）を、えらぶだけで作るページ。テーマや季節、誕生月の花、顔写真の枠の形・大きさ・場所、Happy Birthdayの文字や年齢・日付・メッセージを入れる場所をボタンでえらぶと、色紙の比率に合ったプロンプトと配置の見本ができ、コピーしてChatGPTなどに貼りつけられる。うまくいかないときに続けて送る文もある。">
+<style>
+/* 誕生日カードのアプリと同じ見た目：うす桃の地、朱のボタン、金のふち、丸ゴシック */
+:root{color-scheme:light;--bg:#fff7f3;--ink:#2a2220;--ink2:#6b5b55;--shu:#d63f2a;--shu2:#b02f1c;--gold:#c49a3d;--gold2:#e8cf8e;--panel:#fff;--line:#ead9d0;--soft:#f6e9e2;--table:#f1e2da;--font:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Zen Maru Gothic","Hiragino Sans","Noto Sans JP","Meiryo",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--font);overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding-block:14px}
+h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.1}
+h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink2);margin-top:6px;line-height:1.5}
+.back{display:inline-flex;align-items:center;min-height:48px;color:var(--ink2);font-size:16px;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
+.opts{display:flex;flex-direction:column;gap:14px}
+.out{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--panel);border-radius:20px;padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.box h2{margin:0 0 2px;font-size:20px;line-height:1.3;display:flex;align-items:center;gap:10px}
+.box h2 b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--shu);color:#fff;font-size:16px}
+.sh{margin:6px 0 -2px;font-size:15px;color:var(--ink2);font-weight:700}
+.hint{margin:0;color:var(--ink2);font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}
+.seg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.mon{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+.seg button,.chips button{min-height:50px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1.25;padding:4px 6px;-webkit-tap-highlight-color:transparent}
+.seg button small{display:block;font-weight:400;font-size:13px}
+.seg button svg{display:block;width:30px;height:26px;margin:0 auto 2px}
+.seg button[aria-pressed="true"]{border-color:var(--shu);background:var(--shu);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:46px;border-radius:999px;padding:4px 16px}
+.chips button[aria-pressed="true"]{border-color:var(--shu);background:#fff1ee;color:var(--shu2)}
+.chips button[aria-pressed="true"]::before{content:"✓ "}
+.chips button.auto{border-style:dashed;border-color:var(--shu);color:var(--shu2)}
+textarea{width:100%;min-height:76px;resize:vertical;font:inherit;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea:focus,.size input:focus{outline:none;border-color:var(--shu)}
+.found{margin:0;font-size:15px;color:var(--shu2);font-weight:700}
+.checks{display:flex;flex-direction:column;gap:8px}
+.check{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;font-weight:700;cursor:pointer;line-height:1.35}
+.check input{width:26px;height:26px;accent-color:var(--shu);flex:none;margin:0}
+.check small{display:block;font-weight:400;font-size:13px;color:var(--ink2)}
+.check:has(input:checked){border-color:var(--shu);background:#fff1ee}
+.sub{padding-left:38px}
+.size{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.size label{display:flex;align-items:center;gap:8px;font-weight:700}
+.size input{width:100%;min-height:50px;font:inherit;font-size:20px;font-weight:700;padding:6px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stage{background:var(--table);border-radius:24px;padding:18px 18px 12px}
+#mock{display:block;width:100%;height:auto;max-height:34vh;max-height:34svh;margin:0 auto}
+#mock text{font-family:var(--font);font-weight:700}
+.cap{font-size:13px;color:var(--ink2);margin:8px 0 0;text-align:center}
+.pbox{background:var(--panel);border-radius:20px;padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.pbox h2{margin:0;font-size:20px}
+.prompt{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15.5px;line-height:1.7;background:var(--soft);border-radius:14px;padding:14px 16px;max-height:30vh;max-height:30svh;overflow:auto;-webkit-user-select:text;user-select:text;-webkit-overflow-scrolling:touch}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:10px 18px;border-radius:16px;border:2px solid transparent;font:inherit;font-weight:700;font-size:19px;line-height:1.3;text-align:center;cursor:pointer;color:var(--ink);background:var(--soft);-webkit-tap-highlight-color:transparent}
+.btn svg{flex:none;width:28px;height:28px}
+.btn:active{transform:translateY(1px);filter:brightness(.95)}
+.btn.primary{background:var(--shu);color:#fff;box-shadow:0 4px 0 var(--shu2)}
+.btn.small{min-height:44px;font-size:15px;padding:6px 14px;border-radius:12px;background:#fff;border-color:var(--line);flex:none}
+.lower{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.fol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.fol li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.fol b{font-size:16px;line-height:1.4}
+.fol p{grid-column:1/-1;margin:0;font-size:15px;color:var(--ink2);background:var(--soft);border-radius:10px;padding:8px 12px;-webkit-user-select:text;user-select:text}
+.howto{margin:0;padding:0 0 0 1.5em;display:flex;flex-direction:column;gap:8px}
+.note{margin:0;padding:10px 14px;border-radius:12px;background:#fff1d6;color:#6d4300;font-size:15px}
+.bar{display:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;width:max-content;max-width:min(560px,calc(100% - 32px));background:var(--ink);color:#fff;padding:14px 20px;border-radius:16px;font-size:17px;line-height:1.5}
+@media (max-width:900px){
+ .grid,.lower{grid-template-columns:minmax(0,1fr)}
+ .out{display:contents}
+ .stage{order:-1}
+ .bar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(255,247,243,0),var(--bg) 16px)}
+ .bar .btn{width:100%;max-width:640px;margin:0 auto}
+ .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+ .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+ .prompt{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>フレームのプロンプトづくり<small>AIにフレームの絵をたのむ文章（プロンプト）を、えらぶだけで作ります</small></h1>
+    <a class="back" id="back" href="./">誕生日カードのアプリへ</a>
+  </header>
+
+  <div class="grid">
+    <div class="opts">
+      <section class="box" aria-labelledby="h1t">
+        <h2 id="h1t"><b>1</b>どんな感じにしたい？</h2>
+        <textarea id="wish" rows="2" maxlength="200" autocomplete="off" placeholder="例 夏っぽいのがいいな"></textarea>
+        <p class="found" id="found" hidden></p>
+        <p class="sh">テーマ（いくつでも）</p>
+        <div class="chips" id="themes"></div>
+        <p class="sh">誕生月の花を入れる</p>
+        <div class="seg mon" id="months"></div>
+      </section>
+
+      <section class="box" aria-labelledby="h2t">
+        <h2 id="h2t"><b>2</b>顔写真の枠</h2>
+        <p class="sh">形</p>
+        <div class="seg c4">
+          <button type="button" data-k="shape" data-v="circle"><svg viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2"><circle cx="15" cy="13" r="10"/></svg>まる</button>
+          <button type="button" data-k="shape" data-v="ellipse"><svg viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="15" cy="13" rx="8" ry="11"/></svg>だ円</button>
+          <button type="button" data-k="shape" data-v="rect"><svg viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="16" height="22" rx="3"/></svg>しかく</button>
+          <button type="button" data-k="shape" data-v="heart"><svg viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M15 7.5C15 3 8.5 1 5.5 5S5 13 8 16l7 8 7-8c3-3 5.5-7 2.5-11S15 3 15 7.5z"/></svg>ハート</button>
+        </div>
+        <p class="sh">大きさ</p>
+        <div class="seg c3">
+          <button type="button" data-k="size" data-v="l">大<small id="szl"></small></button>
+          <button type="button" data-k="size" data-v="m">中<small id="szm"></small></button>
+          <button type="button" data-k="size" data-v="s">小<small id="szs"></small></button>
+        </div>
+        <p class="sh">場所</p>
+        <div class="seg c3">
+          <button type="button" data-k="pos" data-v="left">左によせる</button>
+          <button type="button" data-k="pos" data-v="center">まん中</button>
+          <button type="button" data-k="pos" data-v="right">右によせる</button>
+        </div>
+        <p class="sh">枠のまわり</p>
+        <div class="seg">
+          <button type="button" data-k="rim" data-v="auto">おまかせ</button>
+          <button type="button" data-k="rim" data-v="flower">お花</button>
+          <button type="button" data-k="rim" data-v="gold">金のふち</button>
+          <button type="button" data-k="rim" data-v="ribbon">リボン</button>
+          <button type="button" data-k="rim" data-v="line">細い線</button>
+        </div>
+      </section>
+
+      <section class="box" aria-labelledby="h3t">
+        <h2 id="h3t"><b>3</b>文字と、文字を入れる場所</h2>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="hb"><span>「Happy Birthday」の文字を入れる<small>AIがつづりをまちがえることがあります</small></span></label>
+          <div class="seg c2 sub" id="hbLang">
+            <button type="button" data-k="hbLang" data-v="en">Happy Birthday</button>
+            <button type="button" data-k="hbLang" data-v="ja">おたんじょうび おめでとう</button>
+          </div>
+          <label class="check"><input type="checkbox" id="age"><span>年齢を入れる札<small>中は無地。数字はアプリで入れます</small></span></label>
+          <label class="check"><input type="checkbox" id="date"><span>日付を入れるリボン<small>中は無地。日付はアプリで入れます</small></span></label>
+          <label class="check"><input type="checkbox" id="msg"><span>メッセージを入れる欄<small>中は無地。コメントはアプリで入れます</small></span></label>
+        </div>
+        <p class="note" id="msgHint" hidden>写真の枠が「大」で「まん中」だと、メッセージの欄を置く場所がせまくなります。写真を左か右によせるか、大きさを「中」か「小」にすると入りやすいです。</p>
+        <p class="hint">チェックしなくても、カードをつくるときにアプリの「文字の色・背景を変える」で、年齢・日付・コメントをスタンプのようにのせられます。</p>
+      </section>
+
+      <section class="box" aria-labelledby="h4t">
+        <h2 id="h4t"><b>4</b>色とタッチ</h2>
+        <p class="sh">色あい</p>
+        <div class="seg">
+          <button type="button" data-k="tone" data-v="auto">おまかせ</button>
+          <button type="button" data-k="tone" data-v="pastel">パステル</button>
+          <button type="button" data-k="tone" data-v="vivid">あざやか</button>
+          <button type="button" data-k="tone" data-v="calm">おちついた</button>
+          <button type="button" data-k="tone" data-v="wa">和の色</button>
+        </div>
+        <p class="sh">絵のタッチ</p>
+        <div class="seg">
+          <button type="button" data-k="touch" data-v="auto">おまかせ</button>
+          <button type="button" data-k="touch" data-v="water">水彩</button>
+          <button type="button" data-k="touch" data-v="illust">イラスト</button>
+          <button type="button" data-k="touch" data-v="paper">ちぎり絵風</button>
+          <button type="button" data-k="touch" data-v="photo">写真みたい</button>
+        </div>
+      </section>
+
+      <section class="box" aria-labelledby="h5t">
+        <h2 id="h5t"><b>5</b>色紙と、画像の形式</h2>
+        <p class="sh">向き</p>
+        <div class="seg c2">
+          <button type="button" data-k="orient" data-v="land">横長</button>
+          <button type="button" data-k="orient" data-v="port">縦長</button>
+        </div>
+        <p class="sh">色紙の大きさ</p>
+        <div class="size">
+          <label>横<input id="cw" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done">cm</label>
+          <label>縦<input id="ch" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done">cm</label>
+        </div>
+        <p class="hint">アプリの「フレームの管理」→「色紙の大きさ」と同じにします。縦長をえらぶと、縦と横を入れかえて使います。</p>
+        <p class="sh">画像の形式</p>
+        <div class="seg c2">
+          <button type="button" data-k="fmt" data-v="png">PNG<small>おすすめ</small></button>
+          <button type="button" data-k="fmt" data-v="pdf">PDF<small>作れないAIもあります</small></button>
+        </div>
+        <p class="hint">絵をつくるAIは、ふつうPNGの画像で出します。アプリはPNGのまま使えるので、PDFにしなくても大丈夫です。</p>
+      </section>
+    </div>
+
+    <div class="out">
+      <section class="stage" aria-label="配置の見本">
+        <svg id="mock" role="img" aria-label="フレームの配置の見本"></svg>
+        <p class="cap">だいたいの配置の見本です。AIがこの通りに描くとはかぎりません。</p>
+      </section>
+      <section class="pbox" id="result" aria-labelledby="rt">
+        <h2 id="rt">できたプロンプト</h2>
+        <button class="btn primary" type="button" data-copy="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><span>このプロンプトをコピー</span></button>
+        <pre class="prompt" id="prompt"></pre>
+        <p class="hint">コピーしたら、いつも使っているAI（ChatGPT・Gemini・Copilotなど）の入力らんに貼りつけて送ります。顔写真や名前は、AIに送らなくて大丈夫です。</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="lower">
+    <section class="box" aria-labelledby="ft">
+      <h2 id="ft">うまくいかないとき（つづけて送る文）</h2>
+      <p class="hint">できた絵が気になるときは、同じ会話の中で、つぎの文をつづけて送ります。</p>
+      <ul class="fol" id="fol"></ul>
+    </section>
+    <section class="box" aria-labelledby="ut">
+      <h2 id="ut">できた絵をアプリに入れる</h2>
+      <ol class="howto">
+        <li>AIの画面で、できた絵を長押しして「"写真"に保存」（PCなら画像を保存して、共有フォルダへ）</li>
+        <li>誕生日カードのアプリで「フレームの管理」→「＋ フレームを追加する」→ 保存した絵をえらぶ</li>
+        <li>写真の枠の白い所に、わくが自動で置かれます。ずれていたら指で合わせます。ハートのときは「タップで透明」をえらんで、白い所をタップします</li>
+        <li>名前を入れて「このフレームを保存」</li>
+      </ol>
+      <p class="note">AIの絵は、同じプロンプトでも毎回ちがうものができます。気に入るまで、何回かためしてみてください。</p>
+    </section>
+  </div>
+</div>
+
+<div class="bar"><button class="btn primary" type="button" data-copy="main"><span>このプロンプトをコピー</span></button></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='bdprompt1';
+const THEMES=[
+  {id:'spring',n:'春',m:'桜、菜の花、ちょうちょ、春のやわらかな光',c:['#fde6ec','#f7c6d3']},
+  {id:'summer',n:'夏',m:'ひまわり、青空、入道雲、海、風鈴',c:['#d4f0fb','#8fd0ec']},
+  {id:'autumn',n:'秋',m:'紅葉、いちょう、どんぐり、コスモス、お月見',c:['#fce3c6','#f0ac78']},
+  {id:'winter',n:'冬',m:'雪の結晶、雪うさぎ、椿、あたたかい毛糸',c:['#eaf2fb','#bcd3ec']},
+  {id:'newyear',n:'お正月',m:'松竹梅、鶴、だるま、富士山、紅白の水引',c:['#fdeee6','#efc27c']},
+  {id:'xmas',n:'クリスマス',m:'ツリー、ポインセチア、ひいらぎ、ベル',c:['#e3f1e5','#f3c3bc']},
+  {id:'wa',n:'和風',m:'麻の葉や青海波などの和柄、扇、ちりめん',c:['#f3e6d6','#d8b3a3']},
+  {id:'flower',n:'お花いっぱい',m:'色とりどりの花、つぼみ、葉っぱ',c:['#fdebf0','#f8d9a9']},
+  {id:'animal',n:'どうぶつ',m:'ねこ、いぬ、うさぎ、小鳥などのかわいい動物',c:['#fff2dc','#f6d4ae']},
+  {id:'cake',n:'ケーキ・風船',m:'バースデーケーキ、風船、ガーランド、紙ふぶき',c:['#fde7ef','#cfe7f6']},
+  {id:'star',n:'星空',m:'星、月、夜空、きらきらした光',c:['#3a4479','#6a68a8'],dark:1},
+  {id:'simple',n:'シンプル上品',m:'すっきりした余白、細い金のライン、小さな花',c:['#f8f4ef','#e7dccd']}
+];
+const TH=Object.fromEntries(THEMES.map(t=>[t.id,t]));
+const DETECT=[
+  [/夏|なつ|ひまわり|向日葵|海|うみ|スイカ|すいか|花火|はなび|七夕|風鈴/,'summer'],
+  [/春|はる|桜|さくら|菜の花/,'spring'],
+  [/秋|あき|紅葉|もみじ|いちょう|コスモス|お月見/,'autumn'],
+  [/冬|ふゆ|雪|ゆき/,'winter'],
+  [/正月|新年|おせち|お節/,'newyear'],
+  [/クリスマス|サンタ|ツリー/,'xmas'],
+  [/和風|和柄|和の|着物|きもの/,'wa'],
+  [/動物|どうぶつ|猫|ねこ|ネコ|犬|いぬ|イヌ|うさぎ|ウサギ|小鳥|パンダ/,'animal'],
+  [/ケーキ|風船|ふうせん|バルーン|パーティ/,'cake'],
+  [/星|ほし|夜空|宇宙/,'star'],
+  [/シンプル|上品|おしゃれ|大人っぽ/,'simple']
+];
+const MONTHS=['','椿・水仙','梅','桃の花・菜の花','桜','藤・すずらん','紫陽花','朝顔','ひまわり','コスモス・萩','金木犀・りんどう','菊','ポインセチア・シクラメン'];
+const SIZES={l:{k:.66,w:'大きめ',f:'約3分の2'},m:{k:.5,w:'中くらい',f:'約半分'},s:{k:.36,w:'小さめ',f:'約3分の1'}};
+const SHAPES={circle:'まるい',ellipse:'縦長のだ円の',rect:'角の丸い、縦長の四角い',heart:'ハートの形の'};
+const TONES={auto:'',pastel:'やさしいパステルカラー',vivid:'明るく、あざやかな色',calm:'おちついた、やわらかい色',wa:'朱色・金・藍などの和の色'};
+const TOUCH={auto:'',water:'水彩画のような、やわらかいタッチ',illust:'やさしい手描きイラスト風',paper:'ちぎり絵・切り絵のような、紙のあたたかみがあるタッチ',photo:'写真のようにリアルなタッチ'};
+const RIMS={auto:'まわりを、デザインになじむ飾りで囲んで',flower:'まわりをお花で囲んで',gold:'ふちを金色の線で囲んで',ribbon:'まわりをリボンで飾って',line:'ふちを細い線で囲んで'};
+const DEF={wish:'',themes:[],month:0,shape:'circle',size:'m',pos:'center',rim:'auto',hb:true,hbLang:'en',age:false,date:true,msg:false,tone:'auto',touch:'auto',orient:'land',w:22,h:19.5,fmt:'png'};
+const ENUMS={shape:SHAPES,size:SIZES,pos:{left:1,center:1,right:1},rim:RIMS,hbLang:{en:1,ja:1},tone:TONES,touch:TOUCH,orient:{land:1,port:1},fmt:{png:1,pdf:1}};
+
+let st={...DEF};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&typeof o==='object')Object.assign(st,o);}catch(e){}
+for(const k in ENUMS)if(!(st[k] in ENUMS[k]))st[k]=DEF[k];
+for(const k of ['hb','age','date','msg'])st[k]=!!st[k];
+st.wish=typeof st.wish==='string'?st.wish.slice(0,200):'';
+st.themes=Array.isArray(st.themes)?st.themes.filter(t=>TH[t]):[];
+st.month=(st.month|0)>=1&&(st.month|0)<=12?st.month|0:0;
+const okCm=v=>typeof v==='number'&&v>=5&&v<=42;
+if(!okCm(st.w)||!okCm(st.h)){st.w=DEF.w;st.h=DEF.h;}
+try{const q=new URLSearchParams(location.search),qw=parseFloat(q.get('w')),qh=parseFloat(q.get('h'));if(okCm(qw)&&okCm(qh)){st.w=qw;st.h=qh;}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+
+const c1=v=>String(Math.round(v*10)/10);
+const px=v=>Math.round(v*100);
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const HBT=()=>st.hbLang==='ja'?'おたんじょうび おめでとう':'Happy Birthday';
+
+function detected(){
+  const t=st.wish;const found=new Set();if(!t.trim())return {themes:[],month:0};
+  for(const [re,id] of DETECT)if(re.test(t))found.add(id);
+  if(/花|フラワー/.test(t.replace(/花火|菜の花|桃の花/g,'')))found.add('flower');
+  let month=0;const z=t.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0)),mm=z.match(/(1[0-2]|[1-9])月/);if(mm)month=+mm[1];
+  return {themes:[...found].filter(id=>!st.themes.includes(id)),month};
+}
+
+/* 色紙の上での配置（cm）。見本の絵とプロンプトの言葉の両方がここから作られる */
+function lay(){
+  const land=st.orient==='land',a=Math.max(st.w,st.h),b=Math.min(st.w,st.h);
+  const W=land?a:b,H=land?b:a,S=b,d=SIZES[st.size].k*S;
+  const pw=st.shape==='circle'||st.shape==='heart'?d:d*.8,ph=st.shape==='heart'?d*.92:d;
+  const L={W,H,S,d,pw,ph,land,items:{}};
+  const below=st.date||st.msg;
+  if(st.pos==='center'){
+    L.cx=W/2;
+    let f=land?(st.hb?.56:.5):(st.hb?(below?.47:.55):(below?.42:.5));
+    L.cy=Math.min(Math.max(f*H,ph/2+.03*H),H-ph/2-.03*H);
+    const top=L.cy-ph/2,bot=L.cy+ph/2;
+    if(st.hb){const y0=.035*H,y1=Math.max(top-.02*H,y0+.09*H);L.items.hb={x:W/2,y:(y0+y1)/2,w:W*.84,h:y1-y0};}
+    if(st.age){const r=.09*S,k=st.shape==='heart'||st.shape==='rect'?1:.72;L.items.age={x:Math.min(L.cx+(pw/2+r*.8)*k+r*.25,W-r-.02*S),y:Math.max(L.cy-(ph/2+r*.8)*k,r+.02*S),r};}
+    let dateBot=bot;
+    if(st.date){const h=.11*S,w=Math.min(.52*S,W*.8),y=Math.min(bot+h*.62,H-h/2-.02*H);L.items.date={x:L.cx,y,w,h};dateBot=y+h/2;}
+    if(st.msg){
+      if(land){const x0=.04*W,x1=Math.max(L.cx-pw/2-.03*W,x0+.1*W),h=.34*S;L.items.msg={x:(x0+x1)/2,y:Math.min(L.cy+.06*S,H-h/2-.04*H),w:x1-x0,h};}
+      else{const y1=.97*H;let y0=dateBot+.02*H;if(y1-y0<.08*H)y0=y1-.08*H;L.items.msg={x:W/2,y:(y0+y1)/2,w:W*.78,h:y1-y0};}
+    }
+  }else{
+    const left=st.pos==='left',m=.08*S;
+    L.cx=left?m+pw/2:W-m-pw/2;L.cy=H/2;
+    const x0=left?L.cx+pw/2+.05*S:.05*S,x1=left?W-.05*S:L.cx-pw/2-.05*S,cw=Math.max(x1-x0,.12*W),ccx=(x0+x1)/2;
+    const list=[];
+    if(st.hb)list.push(['hb',.17*S]);if(st.age)list.push(['age',.18*S]);if(st.date)list.push(['date',.11*S]);if(st.msg)list.push(['msg',.3*S]);
+    const avail=.88*H,tot=list.reduce((s,x)=>s+x[1],0),sc=tot>avail*.92?avail*.92/tot:1,gap=(avail-tot*sc)/(list.length+1);
+    let y=.06*H+gap;
+    for(const [id,h0] of list){const h=h0*sc,cy=y+h/2;
+      if(id==='age')L.items.age={x:ccx,y:cy,r:h/2};
+      else if(id==='date')L.items.date={x:ccx,y:cy,w:Math.min(cw*.92,.52*S),h};
+      else L.items[id]={x:ccx,y:cy,w:cw*.94,h};
+      y+=h+gap;}
+  }
+  return L;
+}
+
+function sizeWords(L){
+  const s=SIZES[st.size],d=c1(L.d),dw=c1(L.d*.8);
+  const dim=st.shape==='circle'?`直径 約${d}cm`:st.shape==='heart'?`幅 約${d}cm`:`高さ 約${d}cm・幅 約${dw}cm`;
+  const side=L.W===L.H?'色紙の短い辺':L.land?'色紙の縦の長さ':'色紙の横の長さ';
+  return {dim,rel:`${side}の${s.f}`};
+}
+function posWords(L){
+  if(st.pos==='left')return '画像の左がわ（上下はまん中）';
+  if(st.pos==='right')return '画像の右がわ（上下はまん中）';
+  const r=L.cy/L.H;return Math.abs(r-.5)<.025?'画像のまん中':r>.5?'画像のまん中より少し下':'画像のまん中より少し上';
+}
+const NAMES={hb:()=>`「${HBT()}」の文字`,age:()=>'年齢の札',date:()=>'日付のリボン',msg:()=>'メッセージの欄'};
+
+function build(L){
+  const o=[],det=detected();
+  const themes=[...st.themes,...det.themes].map(id=>TH[id]);
+  const month=st.month||det.month;
+  o.push('お誕生日カードに使う、フレームの画像を1枚つくってください。');
+  o.push('あとで、このフレームの白い枠の中に顔写真を入れて、色紙に印刷して使います。');
+  o.push('');
+  o.push('■ 大きさ・形');
+  o.push(`・${L.land?'横長':'縦長'}の画像にしてください。横${c1(L.W)}cm × 縦${c1(L.H)}cm の色紙に、ぴったり印刷します。`);
+  o.push(`・横と縦の比率は ${c1(L.W)}:${c1(L.H)} にしてください（目安は 横${px(L.W)} × 縦${px(L.H)}ピクセル。なるべく高画質で）。`);
+  o.push(st.fmt==='pdf'?`・絵ができたら、横${c1(L.W)}cm × 縦${c1(L.H)}cm の大きさのPDFにして出してください。`:'・PNG画像で出してください。');
+  o.push('・カードを机に置いた写真やモックアップではなく、印刷にそのまま使える、正面から見た平らなデザインにしてください。');
+  o.push('・画像の端まで背景の絵柄をしきつめて、まわりに白い余白やふちは作らないでください。');
+  o.push('');
+  o.push('■ デザイン');
+  if(themes.length)o.push(`・テーマ：${themes.map(t=>t.n).join('・')}をイメージしたデザイン（たとえば ${themes.map(t=>t.m).join('、')} など）`);
+  else if(!st.wish.trim())o.push('・テーマ：お誕生日らしい、明るくあたたかい雰囲気');
+  if(st.wish.trim())o.push(`・イメージ：「${st.wish.trim().replace(/\s*\n\s*/g,'／')}」`);
+  if(month)o.push(`・${month}月の花（${MONTHS[month]}）も入れてください。`);
+  if(TONES[st.tone])o.push(`・色あい：${TONES[st.tone]}`);
+  if(TOUCH[st.touch])o.push(`・絵のタッチ：${TOUCH[st.touch]}`);
+  o.push('・背景は白ではなく、テーマに合った色や模様にしてください。');
+  o.push('');
+  const sw=sizeWords(L);
+  o.push('■ 顔写真を入れる枠');
+  o.push(`・写真を入れる、${SHAPES[st.shape]}枠を1つだけ、${posWords(L)}に置いてください。`);
+  o.push(`・大きさは${SIZES[st.size].w}で、${sw.dim}（${sw.rel}）にしてください。`);
+  o.push('・枠の中は何も描かず、真っ白（#FFFFFF）の無地にしてください。人物・顔・模様・文字・影も入れないでください。');
+  o.push(`・枠の${RIMS[st.rim]}、枠の形がはっきり分かるようにしてください。`);
+  o.push('・枠の中のほかには、大きな真っ白の部分を作らないでください。');
+  o.push('');
+  o.push('■ 文字');
+  const sp=['age','date','msg'].filter(k=>st[k]),ids=(st.hb?['hb']:[]).concat(sp);
+  if(st.hb)o.push(`・「${HBT()}」の文字を入れてください。${st.hbLang==='ja'?'字を正確に':'つづりを正確に'}、読みやすく。`);
+  if(sp.length){
+    o.push('・あとで文字を書き入れるための、中が無地のスペースを置いてください。');
+    if(st.age)o.push('　- 年齢を入れる、小さなまるい札');
+    if(st.date)o.push('　- 日付を入れる、横長のリボン');
+    if(st.msg)o.push('　- メッセージを入れる、横長の欄');
+  }
+  if(ids.length){
+    if(st.pos==='center'){
+      const P={hb:'写真の枠の上',age:'写真の枠の右上',date:'写真の枠のすぐ下',msg:L.land?'写真の枠の左がわ':'いちばん下'};
+      o.push(`・${ids.map(k=>`${NAMES[k]()}は${P[k]}`).join('、')}に置いてください。`);
+    }else{
+      const side=st.pos==='left'?'右':'左';
+      o.push(ids.length>1?`・写真の枠の${side}がわの余白に、上から順に、${ids.map(k=>NAMES[k]()).join('、')}を並べてください。`:`・${NAMES[ids[0]]()}は、写真の枠の${side}がわの余白に置いてください。`);
+    }
+    o.push('・どれも、写真の枠の中にはかからないようにしてください。');
+  }
+  if(sp.length){const nm={age:'札',date:'リボン',msg:'欄'};o.push(`・${sp.map(k=>nm[k]).join('・')}の中には何も書かず、うすいクリーム色などの明るい無地にしてください（真っ白にはしないでください）。`);}
+  if(st.hb)o.push(`・「${HBT()}」のほかには、名前・日付・数字・ダミーの英文などの文字を入れないでください。`);
+  else o.push('・文字や数字は、いっさい入れないでください（名前・日付・メッセージは、あとで別に入れます）。');
+  if(!sp.length)o.push('・写真の枠のまわりに、あとで文字をのせられるくらいの余白を、少し残してください。');
+  return o.join('\n');
+}
+
+function follows(L){
+  const sw=sizeWords(L),sh=SHAPES[st.shape],any=st.age||st.date||st.msg;
+  return [
+    {t:'写真の枠の中に、絵や模様・人の顔が入ってしまった',p:`写真を入れる、${sh}枠の中を、何も描かれていない真っ白（#FFFFFF）の無地にしてください。ほかの部分は、そのままにしてください。`},
+    {t:'横と縦の比率がちがう（正方形や、横長すぎる）',p:`絵柄を切らずに、まわりの背景をのばして、横:縦 = ${c1(L.W)}:${c1(L.H)} の比率（横${px(L.W)} × 縦${px(L.H)}ピクセルくらい）にしてください。写真の枠の形と大きさは変えないでください。`},
+    {t:'ヘンな文字や、まちがった文字が入った',p:st.hb?`「${HBT()}」のほかの文字や数字は、すべて消してください。「${HBT()}」がまちがっていたら、正しくなおしてください。`:'文字や数字は、すべて消してください。ほかの部分は、そのままにしてください。'},
+    {t:'札やリボン・欄の中に、文字が書かれてしまった',p:'文字を入れる札・リボン・欄の中の文字を消して、うすいクリーム色の無地にしてください。',hide:!any},
+    {t:'写真の枠が、小さすぎる・大きすぎる',p:`写真を入れる枠の大きさを、${sw.dim}（${sw.rel}）にしてください。枠の中は真っ白のままにしてください。`},
+    {t:'まわりに白いふちや余白がある',p:'画像のまわりの白い部分も、背景の絵柄で端までうめてください。写真の枠の中は真っ白のままにしてください。'},
+    {t:'同じ感じで、ちがう絵柄もほしい',p:'同じ大きさ・同じ配置のまま、絵柄だけを変えたものを、もう1枚つくってください。'}
+  ].filter(f=>!f.hide);
+}
+
+/* 見本の絵（mm単位） */
+function heartD(x,y,w,h){const P=(u,v)=>`${(x+u*w).toFixed(1)} ${(y+v*h).toFixed(1)}`;
+  return `M${P(.5,.27)}C${P(.5,.08)} ${P(.27,-.02)} ${P(.12,.1)}C${P(-.03,.23)} ${P(.01,.48)} ${P(.14,.6)}L${P(.5,.97)}L${P(.86,.6)}C${P(.99,.48)} ${P(1.03,.23)} ${P(.88,.1)}C${P(.73,-.02)} ${P(.5,.08)} ${P(.5,.27)}Z`;}
+function shapeEl(kind,cx,cy,w,h,attr){
+  if(kind==='heart')return `<path d="${heartD(cx-w/2,cy-h/2,w,h)}" ${attr}/>`;
+  if(kind==='rect'){const r=Math.min(w,h)*.12;return `<rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="${r}" ${attr}/>`;}
+  return `<ellipse cx="${cx}" cy="${cy}" rx="${w/2}" ry="${h/2}" ${attr}/>`;
+}
+function draw(L){
+  const k=10,W=L.W*k,H=L.H*k,S=L.S*k,det=detected();
+  const th=[...st.themes,...det.themes].map(id=>TH[id])[0];
+  const col=th?th.c:['#fde8de','#f6c9b6'],dark=th&&th.dark;
+  const cx=L.cx*k,cy=L.cy*k,pw=L.pw*k,ph=L.ph*k;
+  let s=`<defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient></defs>`;
+  s+=`<rect width="${W}" height="${H}" fill="url(#gr)"/>`;
+  for(const [u,v,r] of [[.07,.1,.05],[.93,.09,.07],[.09,.9,.06],[.9,.92,.05],[.5,.03,.025],[.03,.52,.035],[.97,.5,.03],[.28,.95,.02],[.72,.06,.02]])
+    s+=`<circle cx="${u*W}" cy="${v*H}" r="${r*S}" fill="#fff" opacity="${dark?.5:.4}"/>`;
+  if(st.rim==='flower'){const n=14,rx=pw/2+S*.035,ry=ph/2+S*.035;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;s+=`<circle cx="${cx+Math.cos(a)*rx}" cy="${cy+Math.sin(a)*ry}" r="${S*.03}" fill="${i%2?'#f39fb4':'#ffd36b'}"/>`;}}
+  const rimAttr=st.rim==='gold'?`stroke="#c49a3d" stroke-width="${S*.018}"`:st.rim==='line'?`stroke="#6b5b55" stroke-width="${S*.006}"`:`stroke="#c49a3d" stroke-width="${S*.01}"`;
+  s+=shapeEl(st.shape,cx,cy,pw,ph,`fill="#fff" ${rimAttr}`);
+  s+=shapeEl(st.shape,cx,cy,pw*.9,ph*.9,`fill="none" stroke="#d6c4b8" stroke-width="${S*.004}" stroke-dasharray="${S*.016} ${S*.012}"`);
+  if(st.rim==='ribbon'){const by=cy-ph/2,bw=S*.07;s+=`<path d="M${cx} ${by}L${cx-bw*1.6} ${by-bw*.8}L${cx-bw*1.6} ${by+bw*.8}ZM${cx} ${by}L${cx+bw*1.6} ${by-bw*.8}L${cx+bw*1.6} ${by+bw*.8}Z" fill="#e0607e"/><circle cx="${cx}" cy="${by}" r="${bw*.45}" fill="#c9405f"/>`;}
+  const sw=sizeWords(L),fs=Math.min(pw,ph)*.13;
+  s+=`<text x="${cx}" y="${cy-fs*.2}" font-size="${fs}" fill="#8a776e" text-anchor="middle">顔写真</text>`;
+  s+=`<text x="${cx}" y="${cy+fs*1.05}" font-size="${fs*.62}" fill="#8a776e" text-anchor="middle">${esc(sw.dim)}</text>`;
+  const box='fill="#fffaf0" stroke="#b59a6a" stroke-dasharray="'+S*.014+' '+S*.01+'" stroke-width="'+S*.005+'"',lab='fill="#7a6650" text-anchor="middle" dominant-baseline="central"';
+  const I=L.items;
+  if(I.hb){const t=HBT(),em=st.hbLang==='ja'?t.length*1:t.length*.56,f=Math.min(I.hb.h*k*.62,I.hb.w*k/em);
+    s+=`<text x="${I.hb.x*k}" y="${I.hb.y*k}" font-size="${f}" fill="${dark?'#f6dc85':'#d63f2a'}" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`;}
+  if(I.age){const a=I.age;s+=`<circle cx="${a.x*k}" cy="${a.y*k}" r="${a.r*k}" ${box}/><text x="${a.x*k}" y="${a.y*k}" font-size="${a.r*k*.55}" ${lab}>年齢</text>`;}
+  if(I.date){const d=I.date,x0=(d.x-d.w/2)*k,x1=(d.x+d.w/2)*k,y0=(d.y-d.h/2)*k,y1=(d.y+d.h/2)*k,n=d.h*k*.35,ym=d.y*k;
+    s+=`<path d="M${x0} ${y0}H${x1}L${x1-n} ${ym}L${x1} ${y1}H${x0}L${x0+n} ${ym}Z" ${box}/><text x="${d.x*k}" y="${ym}" font-size="${Math.min(d.h*k*.48,d.w*k/4)}" ${lab}>日付</text>`;}
+  if(I.msg){const m=I.msg;s+=`<rect x="${(m.x-m.w/2)*k}" y="${(m.y-m.h/2)*k}" width="${m.w*k}" height="${m.h*k}" rx="${S*.02}" ${box}/><text x="${m.x*k}" y="${m.y*k}" font-size="${Math.min(m.h*k*.3,m.w*k/6.5,S*.05)}" ${lab}>メッセージ</text>`;}
+  s+=`<rect x="${S*.004}" y="${S*.004}" width="${W-S*.008}" height="${H-S*.008}" fill="none" stroke="#c49a3d" stroke-width="${S*.008}"/>`;
+  const svg=$('#mock');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+
+/* 画面のつくり */
+$('#themes').innerHTML=THEMES.map(t=>`<button type="button" data-t="${t.id}">${esc(t.n)}</button>`).join('');
+$('#months').innerHTML=MONTHS.map((f,i)=>`<button type="button" data-k="month" data-v="${i}">${i?i+'月':'なし'}</button>`).join('');
+if(/claude|anthropic/.test(location.hostname))$('#back').hidden=true;
+
+let PROMPT='',FOL=[];
+function render(){
+  for(const b of $$('button[data-k]'))b.setAttribute('aria-pressed',String(String(st[b.dataset.k])===b.dataset.v));
+  const det=detected();
+  for(const b of $$('button[data-t]')){const id=b.dataset.t;b.setAttribute('aria-pressed',String(st.themes.includes(id)));b.classList.toggle('auto',det.themes.includes(id));}
+  const fl=[];if(det.themes.length)fl.push(`「${det.themes.map(id=>TH[id].n).join('・')}」のテーマ`);if(det.month&&!st.month)fl.push(`${det.month}月の花`);
+  $('#found').hidden=!fl.length;$('#found').textContent=fl.length?`書いてある言葉から、${fl.join('と')}も入れます。`:'';
+  for(const id of ['hb','age','date','msg'])$('#'+id).checked=st[id];
+  $('#hbLang').hidden=!st.hb;
+  $('#msgHint').hidden=!(st.msg&&st.pos==='center'&&st.size==='l');
+  const ae=document.activeElement;
+  if(ae!==$('#wish'))$('#wish').value=st.wish;
+  if(ae!==$('#cw'))$('#cw').value=c1(st.w);
+  if(ae!==$('#ch'))$('#ch').value=c1(st.h);
+  const L=lay();
+  for(const z of ['l','m','s'])$('#sz'+z).textContent=`約${c1(SIZES[z].k*L.S)}cm`;
+  draw(L);
+  PROMPT=build(L);$('#prompt').textContent=PROMPT;
+  FOL=follows(L);
+  $('#fol').innerHTML=FOL.map((f,i)=>`<li><b>${esc(f.t)}</b><button class="btn small" type="button" data-copy="${i}"><span>コピー</span></button><p>${esc(f.p)}</p></li>`).join('');
+}
+
+let tt=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;},3200);}
+async function copy(text,btn){
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true;}catch(e){
+    try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);ok=document.execCommand('copy');ta.remove();}catch(e2){}
+  }
+  toast(ok?'コピーしました。AIの入力らんに貼りつけて送ってください。':'コピーできませんでした。文章を長押しして選び、コピーしてください。');
+  const sp=btn&&btn.querySelector('span');
+  if(ok&&sp){if(!sp.dataset.l)sp.dataset.l=sp.textContent;sp.textContent='コピーしました';setTimeout(()=>{sp.textContent=sp.dataset.l;},2200);}
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]');
+  if(b){const k=b.dataset.k;st[k]=k==='month'?+b.dataset.v:b.dataset.v;save();render();return;}
+  const t=e.target.closest('button[data-t]');
+  if(t){const id=t.dataset.t,i=st.themes.indexOf(id);if(i<0)st.themes.push(id);else st.themes.splice(i,1);save();render();return;}
+  const c=e.target.closest('[data-copy]');
+  if(c){const v=c.dataset.copy;copy(v==='main'?PROMPT:(FOL[+v]||{}).p||'',c);}
+});
+$('#wish').addEventListener('input',()=>{st.wish=$('#wish').value.slice(0,200);save();render();});
+for(const id of ['hb','age','date','msg'])$('#'+id).addEventListener('change',e=>{st[id]=e.target.checked;save();render();});
+for(const [id,key] of [['cw','w'],['ch','h']]){
+  const el=$('#'+id);
+  el.addEventListener('change',()=>{
+    const v=parseFloat(el.value.replace(/[０-９．]/g,ch=>ch==='．'?'.':String.fromCharCode(ch.charCodeAt(0)-0xFEE0)));
+    if(okCm(v)){st[key]=Math.round(v*10)/10;save();}else toast('5〜42cmの数字を入れてください');
+    el.value=c1(st[key]);render();
+  });
+  el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur();});
+}
+render();
+}
+</script>
+</body>
+</html>

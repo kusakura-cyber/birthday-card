@@ -40,10 +40,14 @@ input{-webkit-user-select:text;user-select:text}
 .stage-empty{margin:0;padding:24px;text-align:center;color:var(--ink2);font-size:19px}
 .panel{min-height:0;overflow:auto;background:var(--panel);border-radius:24px;padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.steps li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;border-radius:12px;background:var(--soft);color:var(--ink2);font-size:14px;line-height:1.2;text-align:center;white-space:nowrap}
+.steps li{display:flex}
+.steps button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;border:0;border-radius:12px;background:var(--soft);color:var(--ink2);font:inherit;font-size:14px;line-height:1.2;text-align:center;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .steps b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--ink2);font-size:15px}
-.steps li[aria-current="step"]{background:var(--shu);color:#fff;font-weight:700}
-.steps li[aria-current="step"] b{color:var(--shu)}
+.steps button[aria-current="step"]{background:var(--shu);color:#fff;font-weight:700}
+.steps button[aria-current="step"] b{color:var(--shu)}
+.steps button.past{background:#fff;box-shadow:inset 0 0 0 2px var(--line);color:var(--ink);cursor:pointer}
+.steps button.past b{background:var(--gold2);color:var(--ink)}
+.steps button.next{opacity:.6}
 .pane{display:flex;flex-direction:column;gap:14px}
 .pane h2{margin:4px 0 0;font-size:21px;line-height:1.3}
 .hint{margin:0;color:var(--ink2);font-size:16px}
@@ -55,10 +59,15 @@ input{-webkit-user-select:text;user-select:text}
 .btn.big{min-height:88px;font-size:25px;border-radius:20px}
 .btn.big svg{width:40px;height:40px}
 .btn.sub{background:#fff;border-color:var(--line)}
-.top .btn.ghost{white-space:nowrap;flex:none}
+.top .setbtn{flex:none;white-space:nowrap;min-height:52px;padding:8px 16px;gap:8px;font-size:17px;background:#fff;border-color:var(--line);border-radius:14px}
+.top .setbtn svg{width:24px;height:24px}
 .btn.ghost{background:none;min-height:48px;font-size:16px;font-weight:400;color:var(--ink2);text-decoration:underline;text-underline-offset:4px}
 .btn.small{min-height:44px;font-size:15px;padding:6px 14px;border-radius:12px}
 .btn.danger{color:var(--shu2)}
+.btn.back{align-self:flex-start;min-height:48px;padding:6px 18px 6px 12px;gap:6px;font-size:16px;background:#fff;border-color:var(--line);border-radius:14px}
+.btn.back svg{width:22px;height:22px}
+.tips{margin:0;padding:12px 16px 12px 34px;background:var(--soft);border-radius:14px;color:var(--ink2);font-size:16px;line-height:1.5}
+.tips li+li{margin-top:4px}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .txtrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
@@ -75,21 +84,28 @@ input{-webkit-user-select:text;user-select:text}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .seg button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1.3;padding:4px}
 .seg button[aria-pressed="true"]{border-color:var(--shu);background:var(--shu);color:#fff}
-.row3 .btn,.row2 .btn{min-height:54px;font-size:17px;padding:6px}
-.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.row3 .btn{min-height:54px;font-size:17px;padding:6px}
 .frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .fr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;border:3px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:14px;line-height:1.3;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fr img{width:100%;aspect-ratio:242/272;object-fit:contain;background:var(--soft);border-radius:6px}
 .fr span{overflow-wrap:anywhere;text-align:center}
+.fr.fr-add{border-style:dashed;color:var(--ink2)}
+.fr-add i{display:grid;place-items:center;width:100%;aspect-ratio:242/272;border-radius:6px;background:var(--soft);font-style:normal;font-size:40px;line-height:1}
 .fr[aria-pressed="true"]{border-color:var(--shu);background:#fff1ee;font-weight:700}
 .howto{margin:0;padding:14px 16px 14px 40px;background:var(--soft);border-radius:14px;font-size:17px}
 .howto li+li{margin-top:6px}
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
 .sheet-head h2{margin:0;font-size:clamp(22px,3vw,28px);line-height:1.2}
+.sheet-head .btn{min-height:52px;padding:6px 18px;gap:6px;font-size:17px;border-radius:14px}
+.sheet-head .btn svg{width:22px;height:22px}
 .sheet-body{flex:1;min-height:0;overflow:auto;padding-bottom:24px;-webkit-overflow-scrolling:touch}
 .admin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 .box{background:var(--panel);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.admin-col{display:flex;flex-direction:column;gap:20px}
+.bh{margin:0;font-size:21px;line-height:1.3}
+.box .sub-h{margin:8px 0 0;font-size:18px}
+.helph{margin:2px 4px 12px}
 .flist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .fitem{display:grid;grid-template-columns:72px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:14px}
 .fitem img{width:72px;aspect-ratio:242/272;object-fit:contain;background:var(--soft);border-radius:6px}
@@ -145,7 +161,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
  .admin-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:520px){
- .steps li{font-size:13px;padding:6px}
+ .steps button{font-size:13px;padding:6px}
  .steps b{width:22px;height:22px;font-size:13px}
  .btn.big{min-height:72px;font-size:21px}
 }
@@ -155,7 +171,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
 <div id="app">
   <header class="top">
     <h1>お誕生日カード<small>写真をとって、フレームをえらぶだけ</small></h1>
-    <button class="btn ghost" id="btnAdmin" type="button">フレームの管理</button>
+    <button class="btn setbtn" id="btnAdmin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>フレームの追加・設定</button>
   </header>
 
   <main class="work">
@@ -164,18 +180,19 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
         <canvas id="view" aria-label="カードの見本。指で写真を動かせます"></canvas>
         <img id="resultImg" alt="できあがったカード" hidden>
       </div>
-      <p class="stage-empty" id="stageEmpty" hidden>フレームがありません。<br>右上の「フレームの管理」から追加してください。</p>
+      <p class="stage-empty" id="stageEmpty" hidden>フレームがありません。<br>「＋ フレームを追加する」から追加してください。</p>
     </section>
 
     <section class="panel" id="panel">
       <ol class="steps" id="steps">
-        <li data-m="start"><b>1</b>写真をとる</li>
-        <li data-m="edit"><b>2</b>フレーム</li>
-        <li data-m="text"><b>3</b>文字を入れる</li>
-        <li data-m="done"><b>4</b>保存する</li>
+        <li><button type="button" data-m="start"><b>1</b>写真をとる</button></li>
+        <li><button type="button" data-m="edit"><b>2</b>フレーム</button></li>
+        <li><button type="button" data-m="text"><b>3</b>文字を入れる</button></li>
+        <li><button type="button" data-m="done"><b>4</b>保存する</button></li>
       </ol>
 
       <div class="pane" id="pStart">
+        <h2>まず、写真をとりましょう</h2>
         <label class="btn primary big" for="camIn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>
           写真をとる
@@ -190,6 +207,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
       </div>
 
       <div class="pane" id="pEdit" hidden>
+        <button class="btn back" id="btnToStart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>1 写真にもどる</button>
         <h2>フレームをえらぶ</h2>
         <div class="frames" id="frames"></div>
         <h2>顔の位置をあわせる</h2>
@@ -199,10 +217,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <button class="btn sub" id="zIn" type="button">大きく</button>
           <button class="btn sub" id="zReset" type="button">もとに戻す</button>
         </div>
-        <div class="row2">
-          <button class="btn sub" id="btnToStart" type="button">1にもどる</button>
-          <label class="btn sub" for="camIn">写真をとりなおす</label>
-        </div>
+        <label class="btn sub" for="camIn">写真をとりなおす</label>
         <div class="stick"><button class="btn primary big" id="btnToText" type="button" style="width:100%">
           つぎへ（年齢・日付・コメント）
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -210,6 +225,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
       </div>
 
       <div class="pane" id="pText" hidden>
+        <button class="btn back" id="btnToEdit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>2 フレームにもどる</button>
         <h2>年齢・日付・コメントを入れる</h2>
         <div class="txtrow">
           <label class="field">年齢<span class="agewrap"><input id="ageIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="例 90"><b>歳</b></span></label>
@@ -223,16 +239,19 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
         </div>
         <button class="btn sub" id="btnAddMsg" type="button">＋ コメントをふやす</button>
         <button class="btn sub" id="btnDeco" type="button">文字の色・背景を変える</button>
-        <button class="btn primary big" id="btnMake" type="button">
+        <ul class="tips">
+          <li>入れなかったものは、カードに出ません</li>
+          <li>コメントは、改行すると行をかえられます</li>
+          <li>カードの文字は指で動かせます。2本の指で広げると大きく、つまむと小さくなります</li>
+        </ul>
+        <div class="stick"><button class="btn primary big" id="btnMake" type="button" style="width:100%">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           できあがり
-        </button>
-        <p class="hint">日付は、はじめは今日になっています。入れなかったものは、カードに出ません。コメントは、改行すると行をかえられます。「＋ コメントをふやす」で4つまで入れられます。</p>
-        <p class="hint">年齢・日付・コメントは、それぞれ指で動かせます。文字のあたりを2本の指で広げると大きく、つまむと小さくなります。</p>
-        <button class="btn sub" id="btnToEdit" type="button">2にもどる</button>
+        </button></div>
       </div>
 
       <div class="pane" id="pDone" hidden>
+        <button class="btn back" id="btnBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>もどって、なおす</button>
         <h2>できあがりました</h2>
         <p class="hint" id="sizeNote"></p>
         <button class="btn primary big" id="btnSave" type="button">
@@ -247,11 +266,14 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
         <p class="hint">プリンターに直接送れるときは、メニューの「プリント」でも大丈夫です。</p>
         <p class="hint" id="longpress" hidden>メニューが出ないときは、カードの画像を長押しして保存してください。</p>
         <button class="btn sub big" id="btnNext" type="button">つぎの人のカードをつくる</button>
-        <button class="btn ghost" id="btnBack" type="button">もどって、なおす</button>
         <button class="btn ghost" id="btnSaveImg" type="button">印刷用ではなく、画像（写真）として保存する</button>
       </div>
 
-      <p class="hint" id="noFrames" hidden>フレームがありません。右上の「フレームの管理」から追加してください。</p>
+      <div class="pane" id="noFrames" hidden>
+        <h2>フレームがありません</h2>
+        <p class="hint">はじめに、カードのフレームを追加しましょう。</p>
+        <button class="btn primary big" id="btnAdmin2" type="button">＋ フレームを追加する</button>
+      </div>
     </section>
   </main>
 </div>
@@ -261,53 +283,48 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
 
 <div class="sheet" id="admin" hidden role="dialog" aria-labelledby="adminTitle">
   <div class="sheet-head">
-    <h2 id="adminTitle">フレームの管理</h2>
-    <button class="btn sub small" id="adminClose" type="button">とじる</button>
+    <h2 id="adminTitle">フレームの追加・設定</h2>
+    <button class="btn sub" id="adminClose" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>とじる</button>
   </div>
   <div class="sheet-body">
     <div class="admin-grid">
-      <section class="box">
+      <div class="admin-col">
+      <section class="box" aria-labelledby="hFrames">
+        <h3 class="bh" id="hFrames">フレーム</h3>
         <label class="btn primary" for="addIn">＋ フレームを追加する</label>
         <input type="file" id="addIn" class="vh" accept="image/*,application/pdf,.pdf" tabindex="-1">
         <p class="hint">PNG・JPEGの画像か、パワーポイントを「PDF」で保存したものが使えます。</p>
         <p class="warn" id="memNote" hidden>この画面ではフレームを保存しておけません。とじると消えます。</p>
-        <p class="warn" id="homeNote" hidden>ホーム画面に追加してから使うと、フレームが消えにくくなります（右の「ホーム画面に置く」）。</p>
+        <p class="warn" id="homeNote" hidden>ホーム画面に追加してから使うと、フレームが消えにくくなります（「使い方・こまったとき」の「ホーム画面に置く」）。</p>
         <ul class="flist" id="frameList"></ul>
-        <h3 style="margin:8px 0 0;font-size:18px">日付の書き方</h3>
+        <p class="hint">「文字の設定」では、そのフレームの年齢・日付・コメントの場所・大きさ・色と、背景のかたちを決められます。カードをつくる画面で文字を指で動かしても、その場所を覚えます。</p>
+      </section>
+      <section class="box" aria-labelledby="hPrint">
+        <h3 class="bh" id="hPrint">日付と印刷</h3>
+        <h4 class="sub-h">日付の書き方</h4>
         <div class="seg" id="dateFmt" role="group" aria-label="日付の書き方">
           <button type="button" data-f="ad">2026年12月3日</button>
           <button type="button" data-f="wa">令和8年12月3日</button>
           <button type="button" data-f="md">12月3日</button>
         </div>
-        <p class="hint">年齢・日付・コメントの文字は、フレームごとに「文字の設定」で場所・大きさ・色と、背景のかたち（四角・モクモク・まる）を、それぞれ別に決められます。カードをつくる画面で文字を指で動かしても、その場所を覚えます。</p>
-        <h3 style="margin:8px 0 0;font-size:18px">色紙の大きさ</h3>
+        <h4 class="sub-h">色紙の大きさ</h4>
         <div class="txtrow shiki">
           <label class="field">横<span class="agewrap"><input id="shikiW" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"><b>cm</b></span></label>
           <label class="field">縦<span class="agewrap"><input id="shikiH" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"><b>cm</b></span></label>
         </div>
-        <p class="hint">カードは、この大きさぴったりで印刷されます。色紙の貼りたいところの大きさを入れてください（縦向きのフレームのときは、縦と横を入れかえて使います）。</p>
-        <h3 style="margin:8px 0 0;font-size:18px">印刷する紙</h3>
+        <p class="hint">カードは、この大きさぴったりで印刷されます。色紙の、貼りたいところの大きさを入れてください（縦長のフレームのときは、縦と横を入れかえて使います）。</p>
+        <h4 class="sub-h">印刷する紙</h4>
         <div class="seg" id="paperSel" role="group" aria-label="印刷する紙">
           <button type="button" data-p="a4">A4</button>
           <button type="button" data-p="b4">B4</button>
           <button type="button" data-p="a3">A3</button>
         </div>
-        <p class="hint">ふつうはA4で大丈夫です。色紙がA4に入らない大きさのとき（横24.2cm × 縦27.2cmの大きい色紙など）は、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
-        <p class="hint" id="appVer">アプリの版：12月15日 その18</p>
+        <p class="hint">ふつうはA4で大丈夫です。大きい色紙（横24.2cm × 縦27.2cmなど）でA4に入らないときは、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
       </section>
-      <section>
-        <details open>
-          <summary>パワポのフレームを使うには</summary>
-          <ol>
-            <li>パワポでフレームのスライドを開き、写真が入っていたら消しておく</li>
-            <li>「ファイル」→「名前を付けて保存」→ ファイルの種類で<b>「PDF」</b>をえらんで保存（スライドが何枚あっても大丈夫）</li>
-            <li>そのPDFをPCの共有フォルダに入れる（下の「PCとつなぐ」）</li>
-            <li>左の「フレームを追加する」→ PDFをえらぶ → 使うページをえらぶ</li>
-            <li>写真を入れる場所に「まる」や「しかく」のわくを合わせて保存</li>
-          </ol>
-          <p>前に使った年齢や日付が入ったままのフレームは、そのまま追加して大丈夫です。「文字の設定」で<b>無地の板</b>をその文字の上に重ねると、隠して使えます。</p>
-          <p>スライドの大きさを、使っている色紙と同じ形（たとえば幅22cm × 高さ19.5cm）にしておくと、色紙にぴったりの形で仕上がります。印刷の大きさは、左の「色紙の大きさ」で決まります。</p>
-        </details>
+      <p class="hint" id="appVer">アプリの版：12月15日 その19</p>
+      </div>
+      <section aria-labelledby="hHelp">
+        <h3 class="bh helph" id="hHelp">使い方・こまったとき</h3>
         <details>
           <summary>AIにフレームを作ってもらうには</summary>
           <p>ChatGPTなどの、絵をつくれるAIにたのむと、新しいフレームが作れます。テーマや写真の枠の大きさをえらぶと、AIにたのむ文章（プロンプト）ができるページがあります。</p>
@@ -315,9 +332,21 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
           <ol>
             <li>「プロンプトをつくる」で、テーマや写真の枠をえらんで、できた文章をコピー</li>
             <li>いつも使っているAIに貼りつけて送る</li>
-            <li>できた絵を保存して、左の「フレームを追加する」からえらぶ</li>
+            <li>できた絵を保存して、「＋ フレームを追加する」からえらぶ</li>
           </ol>
           <p>写真の枠の中が真っ白になっているので、わくが自動で置かれます。顔写真や名前は、AIに送らなくて大丈夫です。</p>
+        </details>
+        <details>
+          <summary>パワポのフレームを使うには</summary>
+          <ol>
+            <li>パワポでフレームのスライドを開き、写真が入っていたら消しておく</li>
+            <li>「ファイル」→「名前を付けて保存」→ ファイルの種類で<b>「PDF」</b>をえらんで保存（スライドが何枚あっても大丈夫）</li>
+            <li>そのPDFをPCの共有フォルダに入れる（下の「PCとつなぐ」）</li>
+            <li>「＋ フレームを追加する」→ PDFをえらぶ → 使うページをえらぶ</li>
+            <li>写真を入れる場所に「まる」や「しかく」のわくを合わせて保存</li>
+          </ol>
+          <p>前に使った年齢や日付が入ったままのフレームは、そのまま追加して大丈夫です。「文字の設定」で<b>無地の板</b>をその文字の上に重ねると、隠して使えます。</p>
+          <p>スライドの大きさを、使っている色紙と同じ形（たとえば幅22cm × 高さ19.5cm）にしておくと、色紙にぴったりの形で仕上がります。印刷の大きさは、「日付と印刷」の「色紙の大きさ」で決まります。</p>
         </details>
         <details>
           <summary>PCとつなぐ（さいしょに1回だけ）</summary>
@@ -543,7 +572,10 @@ async function selectFrame(f){if(st.cur&&st.cur!==f){free(st.cur.prev);st.cur.pr
   if(f&&!f.prev){try{const img=await frameImg(f);f.prev=scaled(img,1500);drop(img);}catch(e){console.error(e);toast('フレームを読みこめませんでした');}}
   try{if(f)localStorage.setItem('bd.cur',f.id);}catch(e){}
   if(st.photo)fit();renderFrames();layoutCard();}
-function renderFrames(){const box=$('#frames');box.textContent='';for(const f of st.frames){const b=document.createElement('button');b.type='button';b.className='fr';b.setAttribute('aria-pressed',String(f===st.cur));const i=new Image();i.alt='';i.src=f.thumbSrc;const s=document.createElement('span');s.textContent=f.name;b.append(i,s);b.onclick=()=>selectFrame(f);box.append(b);}}
+function renderFrames(){const box=$('#frames');box.textContent='';for(const f of st.frames){const b=document.createElement('button');b.type='button';b.className='fr';b.setAttribute('aria-pressed',String(f===st.cur));const i=new Image();i.alt='';i.src=f.thumbSrc;const s=document.createElement('span');s.textContent=f.name;b.append(i,s);b.onclick=()=>selectFrame(f);box.append(b);}
+  /* フレームをふやす入口を、えらぶところにも置く */
+  const add=document.createElement('button');add.type='button';add.className='fr fr-add';const pl=document.createElement('i');pl.setAttribute('aria-hidden','true');pl.textContent='＋';
+  const as=document.createElement('span');as.textContent='ふやす';add.setAttribute('aria-label','フレームをふやす');add.append(pl,as);add.onclick=openAdmin;box.append(add);}
 
 /* ---------- the card on screen ---------- */
 const view=$('#view'),vx=view.getContext('2d');let cssW=0,cssH=0,raf=0;
@@ -688,9 +720,12 @@ view.addEventListener('wheel',e=>{if(st.mode==='text'&&st.cur){e.preventDefault(
   if(st.mode!=='edit'||!st.photo)return;e.preventDefault();const r=view.getBoundingClientRect(),k=st.cur.w/r.width;zoomBy(Math.exp(-e.deltaY*0.0015),(e.clientX-r.left)*k,(e.clientY-r.top)*k);},{passive:false});
 
 /* ---------- steps ---------- */
+const ORDER=['start','edit','text','done'];
 function setMode(m){st.mode=m;resetTextGesture();const none=!st.frames.length;
   $('#pStart').hidden=none||m!=='start';$('#pEdit').hidden=none||m!=='edit';$('#pText').hidden=none||m!=='text';$('#pDone').hidden=none||m!=='done';$('#noFrames').hidden=!none;
-  for(const li of document.querySelectorAll('#steps li')){if(li.dataset.m===m)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');}
+  /* 終わった手順は ✓ になり、押すとそこへもどれる。先の手順は押せない */
+  const mi=ORDER.indexOf(m);document.querySelectorAll('#steps button').forEach((b,i)=>{if(i===mi)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+    b.classList.toggle('past',i<mi);b.classList.toggle('next',i>mi);b.setAttribute('aria-disabled',String(i>=mi));b.querySelector('b').textContent=i<mi?'✓':String(i+1);});
   const done=m==='done';view.hidden=done;$('#resultImg').hidden=!done;view.style.cursor=m==='edit'?'grab':m==='text'?'move':'default';
   if(m!=='done')$('#longpress').hidden=true;$('#btnResume').hidden=!(m==='start'&&st.photo);$('#panel').scrollTop=0;layoutCard();}
 function clearPhoto(){free(st.photo);st.photo=null;free(st.pprev);st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;st.pdf=null;$('#resultImg').removeAttribute('src');}
@@ -738,7 +773,7 @@ function printSize(f){const P=PAPERS[paper]||PAPERS.a4,land=f.w>f.h,big=Math.max
 const cm=v=>(Math.round(v)/10).toFixed(1);
 function sizeNote(ps){const side=ps.rot?'紙の中では、カードを横に寝かせてあります。':'';
   $('#sizeNote').textContent=ps.full?`${ps.paper}の紙に、色紙の大きさ（横${cm(ps.cw)}cm × 縦${cm(ps.ch)}cm）で印刷されます。${side}うすい線にそって切って、色紙に貼ってください。`
-  :`${ps.paper}の紙に、横${cm(ps.cw)}cm × 縦${cm(ps.ch)}cmで印刷されます。色紙が${ps.paper}に入らないので少し小さくなります（「フレームの管理」で紙をB4かA3にすると、色紙の大きさになります）。${side}`;}
+  :`${ps.paper}の紙に、横${cm(ps.cw)}cm × 縦${cm(ps.ch)}cmで印刷されます。色紙が${ps.paper}に入らないので少し小さくなります（「フレームの追加・設定」で紙をB4かA3にすると、色紙の大きさになります）。${side}`;}
 const fmtCm=mm=>String(Math.round(mm)/10);
 function setShiki(v){const ok=x=>typeof x==='number'&&x>=50&&x<=420;shiki=v&&ok(v.w)&&ok(v.h)?{w:v.w,h:v.h}:{w:220,h:195};$('#shikiW').value=fmtCm(shiki.w);$('#shikiH').value=fmtCm(shiki.h);}
 $('#promptLink').addEventListener('click',e=>{e.currentTarget.href='prompt.html?w='+fmtCm(shiki.w)+'&h='+fmtCm(shiki.h);});
@@ -774,6 +809,7 @@ $('#btnToText').onclick=()=>setMode('text');
 $('#btnToEdit').onclick=()=>setMode('edit');
 $('#btnToStart').onclick=()=>setMode('start');
 $('#btnResume').onclick=()=>{if(st.photo)setMode('edit');};
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b||b.getAttribute('aria-disabled')==='true')return;const m=b.dataset.m;if(m!=='start'&&!st.photo)return;setMode(m);});
 
 /* ---------- frame management ---------- */
 function renderAdmin(){const ul=$('#frameList');ul.textContent='';
@@ -790,7 +826,8 @@ function renderAdmin(){const ul=$('#frameList');ul.textContent='';
   const ios=/iP(ad|hone|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const standalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
   $('#homeNote').hidden=!(ios&&!standalone&&!store.memOnly);}
-$('#btnAdmin').onclick=()=>{renderAdmin();$('#admin').hidden=false;};
+function openAdmin(){renderAdmin();$('#admin').hidden=false;$('#admin .sheet-body').scrollTop=0;}
+$('#btnAdmin').onclick=openAdmin;$('#btnAdmin2').onclick=openAdmin;
 $('#adminClose').onclick=()=>{$('#admin').hidden=true;};
 
 let pdfLib=null;

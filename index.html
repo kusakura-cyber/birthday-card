@@ -72,13 +72,33 @@ input{-webkit-user-select:text;user-select:text}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .txtrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
 .txtrow .field{color:var(--ink);font-weight:700;font-size:16px}
-.txtrow input{width:100%;min-height:56px;font:inherit;font-size:22px;font-weight:700;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.txtrow input,.titem .field input{width:100%;min-height:56px;font:inherit;font-size:22px;font-weight:700;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .agewrap{display:flex;align-items:center;gap:8px}.agewrap b{font-size:22px}
-.txtrow input:focus{outline:none;border-color:var(--shu)}
+.txtrow input:focus,.titem .field input:focus{outline:none;border-color:var(--shu)}
 .field.msgfield{color:var(--ink);font-weight:700;font-size:16px}
 .msgfield textarea{width:100%;min-height:84px;resize:none;font:inherit;font-size:20px;font-weight:700;line-height:1.4;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .msgfield textarea:focus{outline:none;border-color:var(--shu)}
-.msgs{display:flex;flex-direction:column;gap:10px}
+.msgs{display:flex;flex-direction:column;gap:14px}
+.tpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 12px;align-items:start}
+.titem{display:flex;flex-direction:column;gap:8px}
+.titem>.field{color:var(--ink);font-weight:700;font-size:16px}
+.drow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.dl{margin:0;font-size:14px;font-weight:700;color:var(--ink2);line-height:1.3}
+.drow>.dl{flex:none;width:2.4em}
+.dshapes{flex:1 1 322px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.95fr);gap:5px}
+.dshapes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:4px 2px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:700;line-height:1.2;color:var(--ink);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dshapes svg{display:block;width:26px;height:22px}
+.dshapes button[aria-pressed="true"]{border-color:var(--shu);background:var(--shu);color:#fff}
+.dshapes .dcol{margin-left:5px;background:var(--soft);border-style:dashed}
+.dshapes .dcol[aria-expanded="true"]{border-style:solid;border-color:var(--shu);background:#fff1ee}
+.dpanel{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fffaf7;scroll-margin-bottom:140px}
+.dpl{display:flex;flex-direction:column;gap:8px}
+.swatches.mini{gap:6px}
+.swatches.mini button,.swatches.mini .sw-pick{width:42px;height:42px;border-radius:10px}
+.swatches.mini .sw-auto{width:auto;height:42px;padding:0 10px;font-size:13px}
+.swatches.mini .sw-pick{display:none}
+.seg.dbord button{min-height:44px;font-size:14px}
+.btn.dmore{align-self:flex-start;min-height:44px;padding:0 2px;font-size:15px}
 .txtrow.shiki{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .stick{position:sticky;bottom:-22px;margin:0 -20px -22px;padding:10px 20px 22px;background:linear-gradient(rgba(255,255,255,0),#fff 14px)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -97,7 +117,7 @@ input{-webkit-user-select:text;user-select:text}
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
 .sheet-head h2{margin:0;font-size:clamp(22px,3vw,28px);line-height:1.2}
-.sheet-head .btn{min-height:52px;padding:6px 18px;gap:6px;font-size:17px;border-radius:14px}
+.sheet-head .btn{min-height:52px;padding:6px 18px;gap:6px;font-size:17px;border-radius:14px;white-space:nowrap}
 .sheet-head .btn svg{width:22px;height:22px}
 .sheet-body{flex:1;min-height:0;overflow:auto;padding-bottom:24px;-webkit-overflow-scrolling:touch}
 .admin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -134,7 +154,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
 .sw-pick{position:relative;display:grid;place-items:center;width:auto;padding:0 12px;background:#fff}
 .sw-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .swatches [aria-pressed="true"]{outline:3px solid var(--shu);outline-offset:2px}
-.head-btns{display:flex;gap:8px}
+.head-btns{flex:none;display:flex;gap:8px}
 .lead{margin:0;font-size:18px;line-height:1.55}
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tools button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font:inherit;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer}
@@ -227,20 +247,20 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
       <div class="pane" id="pText" hidden>
         <button class="btn back" id="btnToEdit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>2 フレームにもどる</button>
         <h2>年齢・日付・コメントを入れる</h2>
-        <div class="txtrow">
-          <label class="field">年齢<span class="agewrap"><input id="ageIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="例 90"><b>歳</b></span></label>
-          <label class="field">日付<input id="dateIn" type="date"></label>
+        <div class="tpair">
+          <div class="titem" data-k="age"><label class="field">年齢<span class="agewrap"><input id="ageIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="例 90"><b>歳</b></span></label></div>
+          <div class="titem" data-k="date"><label class="field">日付<input id="dateIn" type="date"></label></div>
         </div>
         <div class="msgs" id="msgs">
-          <label class="field msgfield"><span>コメント<span class="mnum"></span></span><textarea id="msgIn" rows="2" maxlength="60" autocomplete="off" placeholder="例 いつも笑顔をありがとう"></textarea></label>
-          <label class="field msgfield" hidden><span>コメント<span class="mnum">2</span></span><textarea id="msgIn2" rows="2" maxlength="60" autocomplete="off" placeholder="例 これからもお元気で"></textarea></label>
-          <label class="field msgfield" hidden><span>コメント<span class="mnum">3</span></span><textarea id="msgIn3" rows="2" maxlength="60" autocomplete="off" placeholder=""></textarea></label>
-          <label class="field msgfield" hidden><span>コメント<span class="mnum">4</span></span><textarea id="msgIn4" rows="2" maxlength="60" autocomplete="off" placeholder=""></textarea></label>
+          <div class="titem msgitem" data-k="msg"><label class="field msgfield"><span>コメント<span class="mnum"></span></span><textarea id="msgIn" rows="2" maxlength="60" autocomplete="off" placeholder="例 いつも笑顔をありがとう"></textarea></label></div>
+          <div class="titem msgitem" data-k="msg2" hidden><label class="field msgfield"><span>コメント<span class="mnum">2</span></span><textarea id="msgIn2" rows="2" maxlength="60" autocomplete="off" placeholder="例 これからもお元気で"></textarea></label></div>
+          <div class="titem msgitem" data-k="msg3" hidden><label class="field msgfield"><span>コメント<span class="mnum">3</span></span><textarea id="msgIn3" rows="2" maxlength="60" autocomplete="off" placeholder=""></textarea></label></div>
+          <div class="titem msgitem" data-k="msg4" hidden><label class="field msgfield"><span>コメント<span class="mnum">4</span></span><textarea id="msgIn4" rows="2" maxlength="60" autocomplete="off" placeholder=""></textarea></label></div>
         </div>
         <button class="btn sub" id="btnAddMsg" type="button">＋ コメントをふやす</button>
-        <button class="btn sub" id="btnDeco" type="button">文字の色・背景を変える</button>
         <ul class="tips">
           <li>入れなかったものは、カードに出ません</li>
+          <li>「背景」で、文字のうしろにモクモクなどをつけられます。「色」で、文字と背景の色を変えられます。えらんだものは、フレームごとに覚えます</li>
           <li>コメントは、改行すると行をかえられます</li>
           <li>カードの文字は指で動かせます。2本の指で広げると大きく、つまむと小さくなります</li>
         </ul>
@@ -297,7 +317,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
         <p class="warn" id="memNote" hidden>この画面ではフレームを保存しておけません。とじると消えます。</p>
         <p class="warn" id="homeNote" hidden>ホーム画面に追加してから使うと、フレームが消えにくくなります（「使い方・こまったとき」の「ホーム画面に置く」）。</p>
         <ul class="flist" id="frameList"></ul>
-        <p class="hint">「文字の設定」では、そのフレームの年齢・日付・コメントの場所・大きさ・色と、背景のかたちを決められます。カードをつくる画面で文字を指で動かしても、その場所を覚えます。</p>
+        <p class="hint">「文字の設定」では、そのフレームの年齢・日付・コメントの場所・大きさ・色と、背景のかたちを決められます。カードをつくる画面で文字を指で動かしたり、「背景」や「色」を変えたりしても、そのフレームで覚えます。</p>
       </section>
       <section class="box" aria-labelledby="hPrint">
         <h3 class="bh" id="hPrint">日付と印刷</h3>
@@ -321,7 +341,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
         </div>
         <p class="hint">ふつうはA4で大丈夫です。大きい色紙（横24.2cm × 縦27.2cmなど）でA4に入らないときは、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
       </section>
-      <p class="hint" id="appVer">アプリの版：12月15日 その19</p>
+      <p class="hint" id="appVer">アプリの版：12月15日 その20</p>
       </div>
       <section aria-labelledby="hHelp">
         <h3 class="bh helph" id="hHelp">使い方・こまったとき</h3>
@@ -578,7 +598,7 @@ function renderFrames(){const box=$('#frames');box.textContent='';for(const f of
   const as=document.createElement('span');as.textContent='ふやす';add.setAttribute('aria-label','フレームをふやす');add.append(pl,as);add.onclick=openAdmin;box.append(add);}
 
 /* ---------- the card on screen ---------- */
-const view=$('#view'),vx=view.getContext('2d');let cssW=0,cssH=0,raf=0;
+const view=$('#view'),vx=view.getContext('2d');let cssW=0,cssH=0,raf=0,flashKey=null,flashT=0;
 const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});};
 function layoutCard(){const stage=$('#stage'),card=$('#card');const none=!st.cur;card.hidden=none;$('#stageEmpty').hidden=!none;if(none)return;
   const ar=st.cur.w/st.cur.h,W=stage.clientWidth-40,H=stage.clientHeight-40;if(W<=0||H<=0)return;let w=W,h=w/ar;if(h>H){h=H;w=h*ar;}w=Math.floor(w);h=Math.floor(h);
@@ -586,7 +606,8 @@ function layoutCard(){const stage=$('#stage'),card=$('#card');const none=!st.cur
 function draw(){const f=st.cur,x=vx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,view.width,view.height);if(!f)return;const k=view.width/f.w;x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,f.w,f.h);
   if(st.photo&&st.mode!=='start'){const {w:pw,h:ph}=dims(st.photo),t=st.t;x.imageSmoothingQuality='high';x.drawImage(st.pprev,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);}else placeholder(x,f.win);
   if(f.prev){x.globalAlpha=st.drag?0.45:1;x.drawImage(f.prev,0,0,f.w,f.h);x.globalAlpha=1;}
-  drawText(x,f,{guide:st.mode==='text',active:tpinch?tpinch.key:tdrag&&tdrag.key});}
+  drawText(x,f,{guide:st.mode==='text',active:tpinch?tpinch.key:tdrag?tdrag.key:flashKey});
+  if(st.mode==='text'&&f._ac)for(const i of document.querySelectorAll('#pText .dpanel:not([hidden]) .sw-auto i')){const a=f._ac[i.closest('.dpanel').dataset.dp];if(a)i.style.background=a.c;}}
 new ResizeObserver(layoutCard).observe($('#stage'));
 
 /* ---------- age and date on the card ---------- */
@@ -607,7 +628,7 @@ const TCOLS=['#3b2a26','#111111','#c4384f','#e26a8d','#d9772b','#a87a2a','#2f6b4
 /* a shape needs more room than its text: an oval or a cloud is drawn larger so the words sit inside */
 const SHK=sh=>sh==='oval'?1.42:sh==='moku'?1.6:1;
 const isHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
-function cleanPlate(p){if(!p||!(+p.w>0)||!(+p.h>0))return null;return{w:+p.w,h:+p.h,color:p.color==='auto'||isHex(p.color)?p.color:'auto',border:p.border?1:0,bcol:isHex(p.bcol)?p.bcol:null,shape:SHAPES.includes(p.shape)?p.shape:'round'};}
+function cleanPlate(p){if(!p||!(+p.w>0)||!(+p.h>0))return null;return{w:+p.w,h:+p.h,color:p.color==='auto'||isHex(p.color)?p.color:'auto',border:p.border?1:0,bcol:isHex(p.bcol)?p.bcol:null,shape:SHAPES.includes(p.shape)?p.shape:'round',stamp:p.stamp?1:0};}
 const num=v=>typeof v==='number'&&isFinite(v);
 function cleanItem(it){it=it&&typeof it==='object'?it:{};const has=num(it.x)&&num(it.y);return{x:has?it.x:null,y:has?it.y:null,sz:num(it.sz)?Math.min(3,Math.max(0.4,it.sz)):1,col:isHex(it.col)?it.col:null,plate:cleanPlate(it.plate)};}
 /* age and date each have a place, size, colour and plate. Frames saved before they moved separately kept one block
@@ -633,7 +654,10 @@ function plateColor(f,b){const pl=f.tx[b.key].plate;if(pl.color!=='auto')return 
 function autoTextPos(f){const W=f.win,below=f.h-(W.y+W.h),above=W.y;
   if(below>=f.h*0.15||below>=above)return{x:W.x+W.w/2,y:Math.min(f.h-f.h*0.08,W.y+W.h+Math.max(f.h*0.09,below*0.28))};
   return{x:W.x+W.w/2,y:Math.max(f.h*0.08,W.y-Math.max(f.h*0.09,above*0.28))};}
-function autoItemPos(f,k){const c=autoTextPos(f),aL=f.h*TK.age*f.tx.age.sz*1.25,dL=f.h*TK.date*f.tx.date.sz*1.25,g=f.h*0.025,h=aL+dL+g;return k==='age'?{x:c.x,y:c.y-h/2+aL/2}:{x:c.x,y:c.y+h/2-dL/2};}
+function autoItemPos(f,k,x,sample){const c=autoTextPos(f),aL=f.h*TK.age*f.tx.age.sz*1.25,dL=f.h*TK.date*f.tx.date.sz*1.25,g=f.h*0.025,h=aL+dL+g,ay=c.y-h/2+aL/2;if(k==='age')return{x:c.x,y:ay};
+  /* a background makes a box taller: when the age stays in its first place, the date moves down out from under the age's background */
+  let dy=c.y+h/2-dL/2;if(x&&f.tx.age.x==null&&(f.tx.age.plate||f.tx.date.plate)){const a=itemSize(f,'age',x,sample),d=itemSize(f,'date',x,sample);if(a&&d)dy=Math.max(dy,ay+a.bh/2+g*0.6+d.bh/2);}
+  return{x:c.x,y:dy};}
 /* a comment goes next to the age and date, on the side away from the photo, after what is already there.
    When that side is full it goes on the other side of the photo; when both are full, at the edge of the card (the person moves it) */
 function autoMsgPos(f,x,bh,k,sample){const W=f.win,g=f.h*0.02,m=f.h*0.03,wc=W.y+W.h/2,ad=['age','date'].map(q=>itemBox(f,q,x,true)).filter(Boolean);
@@ -646,9 +670,11 @@ function autoMsgPos(f,x,bh,k,sample){const W=f.win,g=f.h*0.02,m=f.h*0.03,wc=W.y+
 function wrapLines(x,t,maxW){const out=[];for(const par of t.split('\n')){if(x.measureText(par).width<=maxW){out.push(par);continue;}let cur='';
     for(const ch of Array.from(par)){if(cur&&x.measureText(cur+ch).width>maxW&&!'、。，．,.!?！？」』）)ー〜…'.includes(ch)){out.push(cur);cur=ch===' '||ch==='　'?'':ch;}else cur+=ch;}if(cur)out.push(cur);}
   return out;}
-function itemBox(f,k,x,sample){const it=f.tx[k],t=itemText(k,sample),pl=it.plate;if(!t&&!pl)return null;const size=f.h*TK[k]*it.sz;x.font=`bold ${size}px ${JP}`;
+function itemSize(f,k,x,sample){const it=f.tx[k],t=itemText(k,sample),pl=it.plate;if(!t&&(!pl||pl.stamp||pl.w<f.h*0.02&&pl.h<f.h*0.02))return null;const size=f.h*TK[k]*it.sz;x.font=`bold ${size}px ${JP}`;
   const lines=t?(isMsg(k)?wrapLines(x,t,f.w*0.84):[t]):[],w=lines.reduce((m,l)=>Math.max(m,x.measureText(l).width),0),lh=lines.length*size*1.25;let bw=w,bh=lh;if(pl){const pd=t?size*0.25:0,k=SHK(pl.shape);let nw=(w+pd*2)*k,nh=(lh+pd)*k;if(k>1)nh=Math.max(nh,pl.shape==='moku'?Math.min(nw*0.78,(lh+pd)*2.6):Math.min(nw*0.62,(lh+pd)*2.2));bw=Math.max(pl.w,nw);bh=Math.max(pl.h,nh);}
-  const p=it.x!=null?it:isMsg(k)?autoMsgPos(f,x,bh,k,sample):autoItemPos(f,k);return{key:k,t,lines,size,w,lh,bw,bh,x:Math.min(Math.max(p.x,bw/2),f.w-bw/2),y:Math.min(Math.max(p.y,bh/2),f.h-bh/2)};}
+  return{t,lines,size,w,lh,bw,bh};}
+function itemBox(f,k,x,sample){const z=itemSize(f,k,x,sample);if(!z)return null;const it=f.tx[k],{bw,bh}=z;
+  const p=it.x!=null?it:isMsg(k)?autoMsgPos(f,x,bh,k,sample):autoItemPos(f,k,x,sample);return{key:k,...z,x:Math.min(Math.max(p.x,bw/2),f.w-bw/2),y:Math.min(Math.max(p.y,bh/2),f.h-bh/2)};}
 const textBoxes=(f,x,sample)=>KEYS.map(k=>itemBox(f,k,x,sample)).filter(Boolean);
 const boxCorners=b=>[[b.x-b.bw/2,b.y-b.bh/2],[b.x+b.bw/2,b.y-b.bh/2],[b.x-b.bw/2,b.y+b.bh/2],[b.x+b.bw/2,b.y+b.bh/2]];
 const inBox=(b,p,pd=0)=>Math.abs(p.x-b.x)<=b.bw/2+pd&&Math.abs(p.y-b.y)<=b.bh/2+pd;
@@ -666,10 +692,10 @@ function drawText(x,f,o={}){const bs=textBoxes(f,x,o.sample);x.save();x.textAlig
   if(o.guide)for(const b of bs){const on=o.active===b.key,pd=f.h*0.012;x.setLineDash([f.h*0.012,f.h*0.008]);x.lineWidth=f.h*(on?0.004:0.003);x.strokeStyle=on?'#d63f2a':'rgba(214,63,42,.5)';x.strokeRect(b.x-b.bw/2-pd,b.y-b.bh/2-pd,b.bw+pd*2,b.bh+pd*2);
     if(o.handles&&on&&f.tx[b.key].plate){x.setLineDash([]);for(const [hx,hy] of boxCorners(b)){x.beginPath();x.arc(hx,hy,f.h*0.013,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.lineWidth=f.h*0.004;x.strokeStyle='#d63f2a';x.stroke();}}}
   x.restore();return bs;}
-for(const id of ['ageIn','dateIn','msgIn','msgIn2','msgIn3','msgIn4'])$('#'+id).addEventListener('input',()=>req());
+for(const id of ['ageIn','dateIn','msgIn','msgIn2','msgIn3','msgIn4'])$('#'+id).addEventListener('input',()=>{const t=$('#toast');if(!t.hidden&&t.textContent.endsWith('背景がカードに出ます'))t.hidden=true;req();});
 /* comment boxes: one at first, "＋" opens the next (up to four) */
 let msgShown=1;
-function syncMsgs(){document.querySelectorAll('#msgs .msgfield').forEach((l,i)=>{l.hidden=i>=msgShown;l.querySelector('.mnum').textContent=msgShown>1?String(i+1):'';});$('#btnAddMsg').hidden=msgShown>=MSGS.length;}
+function syncMsgs(){document.querySelectorAll('#msgs .msgitem').forEach((l,i)=>{l.hidden=i>=msgShown;l.querySelector('.mnum').textContent=msgShown>1?String(i+1):'';});$('#btnAddMsg').hidden=msgShown>=MSGS.length;}
 $('#btnAddMsg').onclick=()=>{msgShown=Math.min(MSGS.length,msgShown+1);syncMsgs();msgEl(MSGS[msgShown-1]).focus();};
 $('#ageIn').addEventListener('change',e=>{e.target.value=normAge(e.target.value);req();});
 $('#ageIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
@@ -727,7 +753,7 @@ function setMode(m){st.mode=m;resetTextGesture();const none=!st.frames.length;
   const mi=ORDER.indexOf(m);document.querySelectorAll('#steps button').forEach((b,i)=>{if(i===mi)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
     b.classList.toggle('past',i<mi);b.classList.toggle('next',i>mi);b.setAttribute('aria-disabled',String(i>=mi));b.querySelector('b').textContent=i<mi?'✓':String(i+1);});
   const done=m==='done';view.hidden=done;$('#resultImg').hidden=!done;view.style.cursor=m==='edit'?'grab':m==='text'?'move':'default';
-  if(m!=='done')$('#longpress').hidden=true;$('#btnResume').hidden=!(m==='start'&&st.photo);$('#panel').scrollTop=0;layoutCard();}
+  if(m!=='done')$('#longpress').hidden=true;if(m==='text')syncDeco();$('#btnResume').hidden=!(m==='start'&&st.photo);$('#panel').scrollTop=0;layoutCard();}
 function clearPhoto(){free(st.photo);st.photo=null;free(st.pprev);st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;st.pdf=null;$('#resultImg').removeAttribute('src');}
 async function onPhoto(file){if(!file)return;if(!st.cur){toast('先にフレームを追加してください');return;}busy('写真を読みこんでいます');await nextPaint();
   try{let src=file;try{src=new Blob([await file.arrayBuffer()],{type:file.type||'image/jpeg'});}catch(e){}
@@ -760,7 +786,7 @@ async function makeCard(){const f=st.cur;if(!f||!st.photo)return;busy('カード
     $('#resultImg').src=st.resultURL;st.saved=false;setMode('done');}
   catch(e){console.error(e);toast(`うまくつくれませんでした（${(e&&e.code)||'X'}）。少し待って、もう一度「できあがり」を押してください`);}finally{busy(false);}}
 $('#btnMake').onclick=makeCard;
-$('#btnDeco').onclick=()=>{if(st.cur)openTset(st.cur,true);};
+
 
 /* ---------- print-ready PDF: the card at the 色紙's size, on a portrait page, thin cut line ---------- */
 /* The page is always portrait, the paper every printer starts with: a landscape card is laid on its side so it is never
@@ -940,9 +966,9 @@ function syncTs(){const it=tsIt(),pl=it.plate;for(const el of document.querySele
   if(pl){swatch($('#tsPcol'),PCOLS,pl.color,c=>{tsIt().plate.color=c;syncTs();tsReq();},'auto');for(const b of document.querySelectorAll('#tsBorder button'))b.setAttribute('aria-pressed',String(b.dataset.v===borderV(pl)));}
   swatch($('#tsTcol'),TCOLS,isHex(it.col)?it.col:TCOLS[0],c=>{tsIt().col=c;syncTs();tsReq();},'pick');}
 const tsFix=()=>{for(const k of KEYS){const b=itemBox(D,k,tsx,true);if(b){D.tx[k].x=b.x;D.tx[k].y=b.y;}}};
-async function openTset(f,live){busy('ひらいています');await nextPaint();
+async function openTset(f,live,sel){busy('ひらいています');await nextPaint();
   try{if(!f.prev){const img=await frameImg(f);f.prev=scaled(img,1500);drop(img);}}catch(e){busy(false);toast('フレームを読みこめませんでした');return;}
-  Df=f;D={w:f.w,h:f.h,win:f.win,prev:f.prev,tx:txFrom(f),sel:'age',last:{},live:!!live};tsFix();$('#tsetTitle').textContent=`${live?'文字の色・背景':'文字の設定'}：${f.name}`;
+  Df=f;D={w:f.w,h:f.h,win:f.win,prev:f.prev,tx:txFrom(f),sel:KEYS.includes(sel)?sel:'age',last:{},live:!!live};tsFix();$('#tsetTitle').textContent=`${live?'文字の色・背景':'文字の設定'}：${f.name}`;
   syncTs();busy(false);$('#tset').hidden=false;layoutTs();}
 function closeTset(){$('#tset').hidden=true;if(Df&&Df!==st.cur){free(Df.prev);Df.prev=null;}D=Df=null;}
 function layoutTs(){if(!D||$('#tset').hidden)return;const area=$('#tsArea'),W=area.clientWidth-32,H=area.clientHeight-32;if(W<=0||H<=0)return;const ar=D.w/D.h;let w=W,h=w/ar;if(h>H){h=H;w=h*ar;}w=Math.floor(w);h=Math.floor(h);
@@ -962,14 +988,14 @@ tsv.addEventListener('pointermove',e=>{if(!tg||!D)return;const p=toD(e),it=tsIt(
   if(tg.type==='move'){it.x=Math.min(Math.max(p.x-tg.ox,0),D.w);it.y=Math.min(Math.max(p.y-tg.oy,0),D.h);}
   else{const mn=D.h*0.03;it.plate.w=Math.max(mn,Math.abs(p.x-tg.ax));it.plate.h=Math.max(mn,Math.abs(p.y-tg.ay));it.x=(p.x+tg.ax)/2;it.y=(p.y+tg.ay)/2;}
   tsReq();});
-const tgEnd=()=>{if(!tg)return;tg=null;const it=tsIt(),b=itemBox(D,D.sel,tsx,tsS());if(b){it.x=b.x;it.y=b.y;if(it.plate){it.plate.w=b.bw;it.plate.h=b.bh;}}tsReq();};
+const tgEnd=()=>{if(!tg)return;const ty=tg.type;tg=null;const it=tsIt(),b=itemBox(D,D.sel,tsx,tsS());if(b){it.x=b.x;it.y=b.y;if(it.plate&&(ty==='size'||!it.plate.stamp)){it.plate.w=b.bw;it.plate.h=b.bh;}}tsReq();};
 tsv.addEventListener('pointerup',tgEnd);tsv.addEventListener('pointercancel',tgEnd);
 for(const b of document.querySelectorAll('#tsWhich button'))b.onclick=()=>{D.sel=b.dataset.v;syncTs();tsReq();};
 /* background shape: the first stamp over a real card is white with a gold edge; in the frame settings it takes the frame's colour, to hide old writing */
 for(const b of document.querySelectorAll('#tsPlate button'))b.onclick=()=>{const it=tsIt(),v=b.dataset.v;
   if(v==='none'){if(it.plate)D.last[D.sel]=it.plate;it.plate=null;}
   else if(!it.plate){const bx=itemBox(D,D.sel,tsx,tsS()),pd=bx.size*0.5,old=D.last[D.sel];
-    it.plate=old?{...old}:D.live?{w:1,h:1,color:'#ffffff',border:1,bcol:GOLD,shape:v}:{w:bx.w+pd*2,h:bx.lh+pd,color:'auto',border:0,bcol:null,shape:v};
+    it.plate=old?{...old}:D.live?{w:1,h:1,color:'#ffffff',border:1,bcol:GOLD,shape:v,stamp:1}:{w:bx.w+pd*2,h:bx.lh+pd,color:'auto',border:0,bcol:null,shape:v};
     if(it.plate.shape!==v){const r=SHK(v)/SHK(it.plate.shape);it.plate.w*=r;it.plate.h*=r;}it.plate.shape=v;}
   else if(it.plate.shape!==v){const r=SHK(v)/SHK(it.plate.shape);it.plate.w*=r;it.plate.h*=r;it.plate.shape=v;}
   syncTs();tsReq();};
@@ -977,7 +1003,44 @@ for(const b of document.querySelectorAll('#tsBorder button'))b.onclick=()=>{cons
 $('#tsSmall').onclick=()=>{const it=tsIt();it.sz=Math.max(0.4,it.sz/1.12);tsReq();};$('#tsBig').onclick=()=>{const it=tsIt();it.sz=Math.min(3,it.sz*1.12);tsReq();};
 $('#tsCancel').onclick=closeTset;
 $('#tsSave').onclick=async()=>{const f=Df;if(!f)return;tsFix();f.tx=txFrom(D);f._ac=null;
-  try{await store.put(plain(f));toast(D.live?'保存しました。このフレームでは、次のカードもこの色・背景になります':'文字の設定を保存しました');}catch(e){toast('保存できませんでした');}closeTset();req();};
+  try{await store.put(plain(f));toast(D.live?'保存しました。このフレームでは、次のカードもこの色・背景になります':'文字の設定を保存しました');}catch(e){toast('保存できませんでした');}closeTset();syncDeco();req();};
+
+/* ---------- step 3: background and colour right under each box ---------- */
+const COLSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="4.3" fill="#c9a24a"/><circle cx="7" cy="15" r="4.3" fill="#e26a8d"/><circle cx="17" cy="15" r="4.3" fill="#24467a"/></svg>';
+const tnm=k=>k==='msg'&&msgShown<2?'コメント':TNAME[k];
+for(const box of document.querySelectorAll('#pText .titem')){const k=box.dataset.k,d=document.createElement('div');d.className='deco';
+  d.innerHTML=`<div class="drow"><span class="dl">背景</span><div class="dshapes" role="group" aria-label="${TNAME[k]}の背景">`
+    +[...document.querySelectorAll('#tsPlate button')].map(b=>`<button type="button" data-dk="${k}" data-dv="${b.dataset.v}" aria-pressed="false">${b.innerHTML}</button>`).join('')
+    +`<button type="button" class="dcol" data-dc="${k}" aria-expanded="false">${COLSVG}色</button></div></div>`
+    +`<div class="dpanel" data-dp="${k}" hidden><p class="dl">文字の色</p><div class="swatches mini" data-tc="${k}"></div>`
+    +`<div class="dpl"><p class="dl">背景の色</p><div class="swatches mini" data-pc="${k}"></div><p class="dl">背景のふち</p>`
+    +`<div class="seg dbord" data-bd="${k}"><button type="button" data-v="0">なし</button><button type="button" data-v="1">茶色</button><button type="button" data-v="gold">金色</button></div></div>`
+    +`<button type="button" class="btn ghost dmore" data-dm="${k}">背景の大きさ・好きな色は、くわしく変える</button></div>`;
+  box.append(d);}
+function flash(k){flashKey=k;clearTimeout(flashT);flashT=setTimeout(()=>{flashKey=null;req();},1500);req();}
+function decoDone(k){const f=st.cur;if(!f)return;store.put(plain(f)).catch(()=>{});syncDeco();flash(k);}
+function syncDeco(){const f=st.cur;if(!f)return;
+  for(const b of document.querySelectorAll('#pText [data-dk]')){const pl=f.tx[b.dataset.dk].plate;b.setAttribute('aria-pressed',String(b.dataset.dv===(pl?pl.shape:'none')));}
+  for(const p of document.querySelectorAll('#pText .dpanel')){if(p.hidden)continue;const k=p.dataset.dp,it=f.tx[k],pl=it.plate;
+    swatch(p.querySelector('[data-tc]'),TCOLS,isHex(it.col)?it.col:TCOLS[0],c=>{st.cur.tx[k].col=c;decoDone(k);});
+    p.querySelector('.dpl').hidden=!pl;
+    if(pl){swatch(p.querySelector('[data-pc]'),PCOLS,pl.color,c=>{const q=st.cur.tx[k].plate;if(q){q.color=c;decoDone(k);}},'auto');
+      for(const b of p.querySelectorAll('.dbord button'))b.setAttribute('aria-pressed',String(b.dataset.v===borderV(pl)));}}}
+/* なし keeps the last background, so choosing a shape again brings back its colour and edge */
+const lastPl=new Map();
+function setPlate(k,v){const f=st.cur,it=f.tx[k],key=f.id+':'+k;
+  if(v==='none'){if(!it.plate)return;lastPl.set(key,it.plate);it.plate=null;}
+  else{if(!it.plate){const old=lastPl.get(key);it.plate=old?{...old}:{w:1,h:1,color:'#ffffff',border:1,bcol:GOLD,shape:v,stamp:1};}
+    if(it.plate.shape!==v){const r=SHK(v)/SHK(it.plate.shape);it.plate.w*=r;it.plate.h*=r;it.plate.shape=v;}
+    if(!itemBox(f,k,vx))toast(`${tnm(k)}を入れると、背景がカードに出ます`);}
+  decoDone(k);}
+$('#pText').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!st.cur)return;
+  if(t.dataset.dk){setPlate(t.dataset.dk,t.dataset.dv);return;}
+  if(t.dataset.dc){const k=t.dataset.dc,p=$(`#pText .dpanel[data-dp="${k}"]`),open=p.hidden;
+    for(const q of document.querySelectorAll('#pText .dpanel'))q.hidden=true;for(const b of document.querySelectorAll('#pText .dcol'))b.setAttribute('aria-expanded','false');
+    if(open){p.hidden=false;t.setAttribute('aria-expanded','true');syncDeco();flash(k);try{p.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(_){p.scrollIntoView(false);}}return;}
+  if(t.dataset.dm){openTset(st.cur,true,t.dataset.dm);return;}
+  const bd=t.closest('.dbord');if(bd){const k=bd.dataset.bd,pl=st.cur.tx[k].plate,v=t.dataset.v;if(!pl)return;pl.border=v==='0'?0:1;pl.bcol=v==='gold'?GOLD:null;decoDone(k);}});
 
 /* ---------- backup ---------- */
 $('#btnExport').onclick=async()=>{if(!st.frames.length){toast('フレームがありません');return;}busy('まとめています');await nextPaint();

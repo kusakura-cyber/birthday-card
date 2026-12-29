@@ -223,7 +223,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
         </label>
         <button class="btn sub" id="btnResume" type="button" hidden>さっきの写真のまま 2へすすむ</button>
         <p class="hint">カメラが開きます。顔が真ん中に来るように撮ってください。</p>
-        <p class="hint">写真はこのiPadの中だけで使われ、どこにも送られません。</p>
+        <p class="hint">写真はこのiPadの中だけで使われ、どこにも送られません。とちゅうでアプリを閉じても、写真と文字はこのiPadに残ります（「つぎの人のカードをつくる」を押すと消えます）。</p>
       </div>
 
       <div class="pane" id="pEdit" hidden>
@@ -341,7 +341,7 @@ code{font-family:inherit;background:var(--soft);padding:1px 6px;border-radius:6p
         </div>
         <p class="hint">ふつうはA4で大丈夫です。大きい色紙（横24.2cm × 縦27.2cmなど）でA4に入らないときは、B4かA3にすると色紙と同じ大きさで印刷できます。プリンターにその紙が入っているときに選んでください。</p>
       </section>
-      <p class="hint" id="appVer">アプリの版：12月15日 その20</p>
+      <p class="hint" id="appVer">アプリの版：12月29日 その21</p>
       </div>
       <section aria-labelledby="hHelp">
         <h3 class="bh helph" id="hHelp">使い方・こまったとき</h3>
@@ -603,7 +603,7 @@ const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});};
 function layoutCard(){const stage=$('#stage'),card=$('#card');const none=!st.cur;card.hidden=none;$('#stageEmpty').hidden=!none;if(none)return;
   const ar=st.cur.w/st.cur.h,W=stage.clientWidth-40,H=stage.clientHeight-40;if(W<=0||H<=0)return;let w=W,h=w/ar;if(h>H){h=H;w=h*ar;}w=Math.floor(w);h=Math.floor(h);
   card.style.width=w+'px';card.style.height=h+'px';if(w!==cssW||h!==cssH){cssW=w;cssH=h;const dpr=Math.min(window.devicePixelRatio||1,3);view.width=Math.round(w*dpr);view.height=Math.round(h*dpr);}draw();}
-function draw(){const f=st.cur,x=vx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,view.width,view.height);if(!f)return;const k=view.width/f.w;x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,f.w,f.h);
+function draw(){workSoon();const f=st.cur,x=vx;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,view.width,view.height);if(!f)return;const k=view.width/f.w;x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,f.w,f.h);
   if(st.photo&&st.mode!=='start'){const {w:pw,h:ph}=dims(st.photo),t=st.t;x.imageSmoothingQuality='high';x.drawImage(st.pprev,t.x-pw*t.s/2,t.y-ph*t.s/2,pw*t.s,ph*t.s);}else placeholder(x,f.win);
   if(f.prev){x.globalAlpha=st.drag?0.45:1;x.drawImage(f.prev,0,0,f.w,f.h);x.globalAlpha=1;}
   drawText(x,f,{guide:st.mode==='text',active:tpinch?tpinch.key:tdrag?tdrag.key:flashKey});
@@ -754,11 +754,37 @@ function setMode(m){st.mode=m;resetTextGesture();const none=!st.frames.length;
     b.classList.toggle('past',i<mi);b.classList.toggle('next',i>mi);b.setAttribute('aria-disabled',String(i>=mi));b.querySelector('b').textContent=i<mi?'✓':String(i+1);});
   const done=m==='done';view.hidden=done;$('#resultImg').hidden=!done;view.style.cursor=m==='edit'?'grab':m==='text'?'move':'default';
   if(m!=='done')$('#longpress').hidden=true;if(m==='text')syncDeco();$('#btnResume').hidden=!(m==='start'&&st.photo);$('#panel').scrollTop=0;layoutCard();}
+/* ---------- the card being made stays on this iPad until 「つぎの人のカードをつくる」 ----------
+   Safari may close the page while it is in the background (another app, the screen locked); when it opens again,
+   the photo, its place, the frame and the words come back. The photo is kept as the camera gave it, once per photo;
+   the rest is small: it goes to localStorage a moment after each change (and at once when the page is hidden or closed,
+   which localStorage, unlike IndexedDB, finishes before the page goes). */
+var workT=0,restoring=false;
+const workState=()=>({pid:st.pid,frame:st.cur&&st.cur.id,t:st.t,mode:st.mode,age:$('#ageIn').value,date:$('#dateIn').value,msgs:MSGS.map(k=>msgEl(k).value),shown:msgShown,saved:!!st.saved,at:Date.now()});
+function saveWork(){clearTimeout(workT);workT=0;if(restoring||!st.photo)return;try{localStorage.setItem('bd.work',JSON.stringify(workState()));}catch(e){console.warn('work',e);}}
+function workSoon(){if(restoring||!st||!st.photo)return;clearTimeout(workT);workT=setTimeout(saveWork,500);}
+async function keepPhoto(buf,type,canvas,pid){try{if(!buf){const b=await toBlob(canvas,'image/jpeg',0.92);buf=await b.arrayBuffer();type='image/jpeg';}
+    if(pid!==st.pid)return;await store.setMeta('workPhoto',{id:pid,buf,type:type||'image/jpeg'});}catch(e){console.warn('work photo',e);}saveWork();}
+function clearWork(){clearTimeout(workT);workT=0;try{localStorage.removeItem('bd.work');}catch(e){}store.setMeta('workPhoto',null).catch(()=>{});}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&workT)saveWork();});
+addEventListener('pagehide',()=>{if(workT)saveWork();});
+/* returns the step to open, or null when there is nothing to bring back */
+async function restoreWork(){let w=null,ph=null;try{w=JSON.parse(localStorage.getItem('bd.work')||'null');if(w)ph=await store.meta('workPhoto');}catch(e){return null;}
+  if(!w||!ph||!ph.buf||w.pid!==ph.id){if(w)clearWork();return null;}restoring=true;st.pid=w.pid;
+  try{const img=await fileImg(new Blob([ph.buf],{type:ph.type||'image/jpeg'}));let c;try{c=scaled(img,3200);}finally{drop(img);}if(!c.getContext('2d'))throw new Error('no canvas');
+    clearPhoto();st.photo=c;st.pprev=scaled(c,1800);
+    const f=st.frames.find(x=>x.id===w.frame);if(f&&f!==st.cur)await selectFrame(f);fit();
+    if(w.t&&num(w.t.x)&&num(w.t.y)&&num(w.t.s)){st.t={x:w.t.x,y:w.t.y,s:w.t.s};clamp();}
+    $('#ageIn').value=w.age||'';if(w.date)$('#dateIn').value=w.date;(w.msgs||[]).forEach((v,i)=>{if(MSGS[i])msgEl(MSGS[i]).value=v||'';});
+    msgShown=Math.min(MSGS.length,Math.max(1,(w.shown|0)||1));syncMsgs();st.saved=!!w.saved;
+    /* a card that was already saved waits on step 1 (with 「さっきの写真のまま」); one still being made opens where it was */
+    return w.saved?'start':w.mode==='done'?'text':['start','edit','text'].includes(w.mode)?w.mode:'edit';}
+  catch(e){console.warn('restore',e);clearPhoto();clearWork();return null;}finally{restoring=false;}}
 function clearPhoto(){free(st.photo);st.photo=null;free(st.pprev);st.pprev=null;if(st.resultURL&&st.resultURL.startsWith('blob:'))URL.revokeObjectURL(st.resultURL);st.result=null;st.resultURL=null;st.pdf=null;$('#resultImg').removeAttribute('src');}
 async function onPhoto(file){if(!file)return;if(!st.cur){toast('先にフレームを追加してください');return;}busy('写真を読みこんでいます');await nextPaint();
-  try{let src=file;try{src=new Blob([await file.arrayBuffer()],{type:file.type||'image/jpeg'});}catch(e){}
+  try{let src=file,buf=null;try{buf=await file.arrayBuffer();src=new Blob([buf],{type:file.type||'image/jpeg'});}catch(e){buf=null;}
     const img=await fileImg(src);let ph;try{ph=scaled(img,3200);}finally{drop(img);}if(!ph.getContext('2d'))throw new Error('no canvas');
-    clearPhoto();st.photo=ph;st.pprev=scaled(ph,1800);fit();setMode('edit');}
+    clearPhoto();st.photo=ph;st.pprev=scaled(ph,1800);st.saved=false;const pid=st.pid=uid();fit();setMode('edit');keepPhoto(buf,src.type,ph,pid);}
   catch(e){console.error(e);toast('写真を読みこめませんでした。もう一度ためしてください');}finally{busy(false);}}
 for(const id of ['camIn','libIn'])$('#'+id).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';onPhoto(f);});
 $('#zIn').onclick=()=>zoomBy(1.15);$('#zOut').onclick=()=>zoomBy(1/1.15);$('#zReset').onclick=()=>{fit();req();};
@@ -826,10 +852,10 @@ async function makePdf(jpeg,iw,ih,s){const enc=new TextEncoder(),n=v=>v.toFixed(
   off[5]=len;put(`5 0 obj\n<< /Length ${draw.length} >>\nstream\n`);put(draw);put('\nendstream\nendobj\n');
   const xref=len;let t='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';
   put(t);put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);return new Blob(parts,{type:'application/pdf'});}
-const savedCb=how=>{st.saved=true;if(how==='shared')toast('できました。おつかれさまでした');else $('#longpress').hidden=false;};
+const savedCb=how=>{st.saved=true;saveWork();if(how==='shared')toast('できました。おつかれさまでした');else $('#longpress').hidden=false;};
 $('#btnSave').onclick=()=>{if(!st.pdf)return;shareFile(new File([st.pdf],`誕生日カード_${st.pdfPaper||'A4'}_${stamp()}.pdf`,{type:'application/pdf'}),savedCb);};
 $('#btnSaveImg').onclick=()=>{if(!st.result)return;shareFile(new File([st.result],`誕生日カード_${stamp()}.jpg`,{type:'image/jpeg'}),savedCb);};
-$('#btnNext').onclick=async()=>{if(!st.saved&&!(await ask('まだ保存していないようです。このカードを消して、つぎの人のカードをつくりますか？','消して、つぎへ')))return;clearPhoto();resetText();setMode('start');};
+$('#btnNext').onclick=async()=>{if(!st.saved&&!(await ask('まだ保存していないようです。このカードを消して、つぎの人のカードをつくりますか？','消して、つぎへ')))return;clearPhoto();clearWork();resetText();setMode('start');};
 $('#btnBack').onclick=()=>setMode('text');
 $('#btnToText').onclick=()=>setMode('text');
 $('#btnToEdit').onclick=()=>setMode('edit');
@@ -1090,7 +1116,8 @@ async function seed(){if(await store.meta('seeded'))return;let n=0;
   let id=null;try{id=localStorage.getItem('bd.cur');}catch(e){}
   const f=st.frames.find(x=>x.id===id)||st.frames[0];if(f)await selectFrame(f);
   try{setDateFmt(await store.meta('datefmt'));}catch(e){setDateFmt('ad');}try{setPaper(await store.meta('paper'));}catch(e){setPaper('a4');}try{let sk=await store.meta('shiki');if(!(await store.meta('shiki2'))){if(sk&&sk.w===205&&sk.h===180)sk=null;store.setMeta('shiki2',1).catch(()=>{});}setShiki(sk);}catch(e){setShiki(null);}resetText();
-  renderFrames();setMode('start');busy(false);if(trimmed)toast(`フレーム${trimmed}こを、まわりの白い余白を切って色紙いっぱいにしました`);})();
+  renderFrames();let back=null;try{back=await restoreWork();}catch(e){console.warn(e);}setMode(back||'start');busy(false);
+  if(trimmed)toast(`フレーム${trimmed}こを、まわりの白い余白を切って色紙いっぱいにしました`);else if(back&&back!=='start')toast('さっきのとちゅうのカードをもどしました');})();
 }
 </script>
 <!--SW--><script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script><!--/SW-->
